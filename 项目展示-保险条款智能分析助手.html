@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>保险条款智能分析助手 - 项目展示</title>
+<style>
+:root {
+  --bg-deep: #0a0e17;
+  --bg-card: #111620;
+  --bg-code: #0d1117;
+  --blue: #5b9bd5;
+  --blue-dim: #4a7fb0;
+  --blue-glow: #7cb8e8;
+  --teal: #4db8a0;
+  --teal-dim: #3a9480;
+  --text: #d4c5b2;
+  --text-dim: #8b7d6b;
+  --text-muted: #5a5148;
+  --border: #1e2532;
+  --red: #e06060;
+  --green: #5cb878;
+  --font-display: 'Noto Serif SC', 'SimSun', 'STSong', serif;
+  --font-body: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-mono: 'Cascadia Code', 'Fira Code', 'Consolas', 'Menlo', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);
+  background:var(--bg-deep);
+  color:var(--text);
+  line-height:1.8;
+  min-height:100vh;
+}
+
+/* 星空背景 */
+#starfield{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.25}
+.star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--dur) ease-in-out infinite;animation-delay:var(--delay)}
+@keyframes twinkle{0%,100%{opacity:.3}50%{opacity:.9}}
+
+/* 导航 */
+nav{
+  position:sticky;top:0;z-index:10;
+  background:rgba(10,14,23,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 40px;display:flex;align-items:center;height:56px;gap:32px;
+}
+nav a{color:var(--text-dim);text-decoration:none;font-size:14px;transition:color .2s}
+nav a:hover{color:var(--blue)}
+nav .brand{font-family:var(--font-display);color:var(--blue);font-size:18px;margin-right:auto}
+
+/* 内容容器 */
+.container{max-width:960px;margin:0 auto;padding:60px 40px 120px;position:relative;z-index:1}
+
+/* 标题 */
+h1{font-family:var(--font-display);font-size:42px;color:var(--blue-glow);margin-bottom:12px;letter-spacing:2px}
+.subtitle{font-size:16px;color:var(--text-dim);margin-bottom:48px}
+h2{
+  font-family:var(--font-display);font-size:28px;color:var(--blue);
+  margin:72px 0 24px;padding-bottom:12px;
+  border-bottom:2px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+}
+h2 .num{font-size:14px;color:var(--text-muted);font-family:var(--font-mono)}
+h3{font-size:20px;color:var(--teal);margin:32px 0 16px}
+h4{font-size:16px;color:var(--blue-dim);margin:24px 0 10px}
+
+/* 段落 */
+p{margin-bottom:14px;text-align:justify}
+strong{color:var(--blue-dim)}
+
+/* 卡片 */
+.card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:10px;padding:28px 32px;margin-bottom:24px;
+}
+.card h3{margin-top:0;color:var(--blue)}
+.card-title{font-size:14px;color:var(--text-muted);margin-bottom:16px;font-family:var(--font-mono)}
+
+/* 亮点卡片 */
+.highlight{
+  border-left:3px solid var(--blue);
+  background:var(--bg-card);
+  border:1px solid var(--border);border-left-color:var(--blue);
+  border-radius:0 8px 8px 0;padding:20px 24px;margin:16px 0;
+}
+.highlight h4{margin-top:0;color:var(--blue);margin-bottom:8px}
+.highlight .why{color:var(--text-dim);font-size:14px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.highlight .why::before{content:"诞生原因：";color:var(--teal-dim);font-weight:600}
+
+/* 标签 */
+.tag{
+  display:inline-block;padding:3px 10px;border-radius:4px;
+  font-size:12px;font-family:var(--font-mono);margin:2px 4px 2px 0;
+}
+.tag-blue{background:rgba(91,155,213,.15);color:var(--blue-dim)}
+.tag-teal{background:rgba(77,184,160,.12);color:var(--teal-dim)}
+.tag-red{background:rgba(224,96,96,.12);color:var(--red)}
+.tag-green{background:rgba(92,184,120,.12);color:var(--green)}
+
+/* 列表 */
+ul,ol{margin:10px 0 16px 24px}
+li{margin-bottom:8px}
+li::marker{color:var(--blue-dim)}
+
+/* Q&A */
+.qa{margin-bottom:32px}
+.qa .q{font-weight:700;color:var(--blue);font-size:16px;margin-bottom:6px;cursor:default}
+.qa .q::before{content:"Q: ";color:var(--teal)}
+.qa .a{color:var(--text);padding-left:16px;border-left:2px solid var(--border)}
+.qa .a::before{content:"A: ";color:var(--green);font-weight:600;display:block;margin-bottom:4px}
+
+/* 代码块 */
+code{font-family:var(--font-mono);font-size:13px;background:var(--bg-code);padding:2px 6px;border-radius:3px;color:var(--teal-dim)}
+pre{background:var(--bg-code);border:1px solid var(--border);border-radius:8px;padding:20px 24px;overflow-x:auto;margin:16px 0;line-height:1.6}
+pre code{background:none;padding:0;color:var(--text-dim)}
+
+/* 引用 */
+blockquote{
+  border-left:3px solid var(--blue-dim);padding:8px 16px;margin:16px 0;
+  color:var(--text-dim);font-style:italic;background:rgba(91,155,213,.05);
+}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--blue-dim);font-weight:600;background:rgba(17,22,32,.6)}
+td{color:var(--text)}
+
+/* 分割线 */
+hr{border:none;border-top:1px solid var(--border);margin:48px 0}
+
+/* 页脚 */
+footer{text-align:center;padding:20px;color:var(--text-muted);font-size:13px;border-top:1px solid var(--border)}
+
+/* 响应式 */
+@media(max-width:768px){
+  .container{padding:40px 20px 80px}
+  h1{font-size:30px}
+  h2{font-size:22px}
+  nav{padding:0 16px;gap:16px}
+  nav a{font-size:12px}
+  .card{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<nav>
+  <span class="brand">保险条款智能分析助手</span>
+  <a href="#resume">简历经历</a>
+  <a href="#design">设计思路</a>
+  <a href="#interview">面试问答</a>
+</nav>
+
+<div class="container">
+
+<!-- ===== 头部 ===== -->
+<h1>保险条款智能分析助手</h1>
+<p class="subtitle">基于 Agently TriggerFlow 的多 Agent 协作系统 -- 从 0 到 1 的主从调度架构设计与多角色 LLM 协作实践</p>
+
+<blockquote>
+  一个面向企业用户的保险条款智能分析系统。用户上传保险条款文档（PDF/TXT），系统通过"主 Agent 调度 + 5 个角色子 Agent 协作"自动完成条款检索、多维度对比、风险分析、合规检查和质疑审查，最终生成结构化分析报告。
+</blockquote>
+
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:16px">
+  <span class="tag tag-blue">Agently TriggerFlow</span>
+  <span class="tag tag-blue">Multi-Agent</span>
+  <span class="tag tag-teal">RAG</span>
+  <span class="tag tag-teal">Vector Search</span>
+  <span class="tag tag-blue">Prompt Engineering</span>
+  <span class="tag tag-green">LLM: deepseek-chat</span>
+  <span class="tag tag-green">qwen-plus</span>
+  <span class="tag tag-blue">pdfplumber</span>
+  <span class="tag tag-teal">NumPy</span>
+  <span class="tag tag-teal">RRF 融合</span>
+  <span class="tag tag-blue">DAG 调度</span>
+</div>
+
+<hr>
+
+<!-- ================================================================ -->
+<!-- 第一部分：简历经历 -->
+<!-- ================================================================ -->
+<h2 id="resume"><span class="num">01</span> 简历级项目经历</h2>
+
+<div class="card">
+  <h3>Agent 架构工程师 / Agent 开发工程师</h3>
+  <div class="card-title">保险条款智能分析助手 -- 多 Agent 协作的保险条款分析系统 | 2026.08</div>
+
+  <p><strong>项目背景：</strong>独立设计并实现了一个面向企业用户的保险条款智能分析 Agent 系统。系统基于 Agently TriggerFlow 编排框架，采用"主 Agent 调度 + 5 个角色子 Agent 协作"架构，支持 13 份平安产险条款文档（TXT + PDF）的自动解析、向量化和多维度分析。从设计方案到完整代码实现，覆盖文档解析、向量检索、多 Agent 协作编排、LLM 分级路由、结构化报告生成等全链路。</p>
+
+  <h4>核心贡献</h4>
+  <ol>
+    <li><strong>设计并实现基于 Agently TriggerFlow 的主从调度架构：</strong>将传统单 Agent 工具循环模式升级为"主 Agent 任务板调度 + 5 个角色子 Agent 协作"。主 Agent 负责拆解用户问题、生成 DAG 任务板（3-6 张任务卡，含依赖关系），5 个子 Agent 各司其职（条款检索/对比/风险分析/合规检查/质疑审查），支持并行检索 + 串行分析的混合调度。通过 TriggerFlow 的 state + emit 机制实现子 Agent 间数据传递，通过 DAG 拓扑排序实现依赖感知的自动调度。</li>
+    <li><strong>构建混合检索 RAG 体系（BM25 + 向量 + RRF 融合）：</strong>基于 DashScope text-embedding-v4（1024 维）对条款文档进行向量化，设计 800 字段落切片策略（chunk_paragraph），双轨同时写入向量库和 BM25 索引。实现宽松 AND 匹配（至少一半搜索词命中）、窗口 Snippet 截取（覆盖最多搜索词的窗口位置）、qwen3-rerank 重排序等优化。向量存储基于 NumPy 自研（零外部依赖），支持原子写入 + 5 次重试防 Windows Defender 文件锁。</li>
+    <li><strong>设计质疑者 Agent 质量兜底机制：</strong>引入"魔鬼代言人"角色，在报告生成前对其他 Agent 的结论进行批判性审查。审查维度包括条款引用准确性、过度推断、遗漏检查和矛盾检查。质疑者产出直接写入报告的"质疑者发现"字段，不回退重新分析——避免死循环，符合"做减法"原则，让用户决策而非 AI 自动重试。</li>
+    <li><strong>实现 LLM 角色分级路由：</strong>不同 Agent 角色使用不同 LLM 模型——主 Agent（任务拆解）和质疑者（批判性审查）使用 deepseek-chat（强推理），检索/对比/分析/合规/报告主笔使用 qwen-plus（性价比高）。通过 OpenAI 兼容模式统一 API 接口，按角色配置温度和 token 上限。</li>
+    <li><strong>跨项目知识复用与差异化设计：</strong>从原神剧情助手项目（LangGraph + 单 Agent 循环）中复用向量存储架构、RRF 融合算法、宽松 AND 搜索、原子写入重试等成熟模块，同时根据保险条款的文本特征（非叙事文本、条款编号结构）重新设计切片策略（chunk_paragraph 替代 chunk_natural）、编排框架（Agently 替代 LangGraph）、质量管控模式（质疑者 Agent 替代 Prompt 防御）。</li>
+  </ol>
+
+  <h4>技术栈</h4>
+  <p>
+    <span class="tag tag-blue">Python</span>
+    <span class="tag tag-teal">Agently TriggerFlow</span>
+    <span class="tag tag-teal">NumPy</span>
+    <span class="tag tag-blue">pdfplumber</span>
+    <span class="tag tag-teal">RRF 融合</span>
+    <span class="tag tag-blue">DashScope API</span>
+    <span class="tag tag-teal">DeepSeek API</span>
+    <span class="tag tag-blue">OpenAI SDK</span>
+    <span class="tag tag-teal">DAG 拓扑排序</span>
+    <span class="tag tag-blue">qwen3-rerank</span>
+  </p>
+
+  <h4>项目成果</h4>
+  <ul>
+    <li>覆盖 13 份保险条款文档（7 TXT + 6 PDF），总计 130 条向量化切片</li>
+    <li>5 个角色子 Agent 协作，支持并行检索 + 串行分析混合调度</li>
+    <li>每次问答约 5 次 LLM 调用（主 Agent 1 次 + 子 Agent 4 次），成本约 0.11 元/次</li>
+    <li>质疑者 Agent 在不增加回退循环的前提下提供质量兜底</li>
+    <li>从设计方案到完整代码实现，1 天内完成全链路交付</li>
+  </ul>
+</div>
+
+<!-- 两列布局：技术亮点 + 与原神项目对比 -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px">
+  <div class="card">
+    <h3>技术亮点速览</h3>
+    <ul>
+      <li><strong>主从调度架构：</strong>主 Agent 生成 DAG 任务板，5 个子 Agent 按依赖关系自动调度</li>
+      <li><strong>质疑者 Agent：</strong>"魔鬼代言人"角色，在报告生成前批判性审查其他 Agent 结论，标记问题而非回退</li>
+      <li><strong>LLM 角色分级路由：</strong>deepseek-chat 负责关键推理（主 Agent + 质疑者），qwen-plus 负责常规分析</li>
+      <li><strong>双轨切片策略：</strong>800 字段落切片 + 100 字重叠，向量轨和 BM25 轨同切片，方便 RRF 融合</li>
+      <li><strong>chunk_paragraph 切片：</strong>针对保险条款的"条款编号 + 内容"结构，按段落边界切分 + PDF 无空行强制切分回退</li>
+      <li><strong>混合检索 + RRF 融合：</strong>关键词路（宽松 AND + 窗口 Snippet + Reranker）+ 向量路（余弦相似度）</li>
+      <li><strong>跨项目知识复用：</strong>从原神项目复用向量存储/搜索/融合/原子写入，根据条款文本特征差异化改造</li>
+      <li><strong>结构化报告输出：</strong>执行摘要 + 条款引用 + 对比表格 + 风险点 + 合规备注 + 质疑者发现 + 综合结论</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>与原神剧情助手的架构差异</h3>
+    <table>
+      <tr><th>维度</th><th>原神剧情助手</th><th>保险条款分析助手</th></tr>
+      <tr><td>编排框架</td><td>LangGraph StateGraph</td><td>Agently TriggerFlow</td></tr>
+      <tr><td>Agent 模式</td><td>单 Agent + 工具循环</td><td>主 Agent + 5 子 Agent</td></tr>
+      <tr><td>知识库规模</td><td>20000+ 文档</td><td>13 文档（可扩展）</td></tr>
+      <tr><td>切片策略</td><td>chunk_natural（1500字）</td><td>chunk_paragraph（800字）</td></tr>
+      <tr><td>质量控制</td><td>Prompt 防御 + response_mode 短路</td><td>质疑者 Agent + 条款溯源</td></tr>
+      <tr><td>LLM 路由</td><td>意图分级（C/A/B/L1/L2）</td><td>角色分级（不同 Agent 不同 LLM）</td></tr>
+      <tr><td>交付物</td><td>问答对话</td><td>结构化分析报告</td></tr>
+      <tr><td>行业领域</td><td>游戏剧情（C 端）</td><td>保险条款（B 端）</td></tr>
+    </table>
+  </div>
+</div>
+
+<hr>
+
+<!-- ================================================================ -->
+<!-- 第二部分：设计思路 -->
+<!-- ================================================================ -->
+<h2 id="design"><span class="num">02</span> 项目设计思路详解</h2>
+
+<p>这部分用通俗的语言解释这个项目"为什么要这么设计"，以及每个亮点背后的故事。</p>
+
+<h3>2.1 整体架构：为什么用 Agently TriggerFlow？</h3>
+
+<p>这个项目的本质是：<strong>用户上传保险条款，系统自动完成多维度分析并生成报告。</strong>这与原神剧情助手的"问答对话"模式有本质不同：</p>
+
+<ul>
+  <li><strong>原神项目：</strong>用户问一个问题，Agent 搜一次知识库，回答。这是"检索-回答"模式，天然适合单 Agent + 工具循环。</li>
+  <li><strong>保险项目：</strong>用户问一个复杂问题（如"团体意外险和雇主责任险有什么区别"），需要同时检索两份条款、并排对比、风险分析、合规检查、质疑审查——这是多个独立分析任务的组合，天然适合多 Agent 协作。</li>
+</ul>
+
+<p>所以架构上选择了 <strong>Agently TriggerFlow 的主从调度模式</strong>：</p>
+
+<pre><code>用户提问 -> [主 Agent: 拆解问题 -> 生成 DAG 任务板]
+                    |
+     +--------------+--------------+
+     |              |              |
+[并行] 检索任务A  [并行] 检索任务B  [并行] 合规检查
+     |              |              |
+     +------+-------+              |
+            |                      |
+       [串行] 对比分析             |
+            |                      |
+       [串行] 风险分析             |
+            |                      |
+       [串行] 质疑审查             |
+            |                      |
+     +------+----------------------+
+     |
+[主 Agent: 汇总 -> 生成结构化报告]</code></pre>
+
+<p>核心设计：<strong>两个检索任务并行执行（无依赖），对比分析等待检索完成后执行，风险分析等待对比完成，质疑者等待所有分析完成。</strong>通过 DAG 拓扑排序自动调度，不浪费任何可并行的计算。</p>
+
+<div class="highlight">
+  <h4>亮点：任务板（TaskBoard）数据结构</h4>
+  <p>主 Agent 不是"一条指令调一个子 Agent"，而是生成一个完整的任务板，包含 3-6 张任务卡，每张卡有明确的依赖关系：</p>
+
+<pre><code>task_id                      | agent          | depends_on
+retrieve_employer_liability  | retriever      | -
+retrieve_group_accident      | retriever      | -
+compare_coverage             | comparator     | retrieve_.., retrieve_..
+risk_analysis                | risk_analyzer  | compare_coverage
+critic_review                | critic         | risk_analysis</code></pre>
+
+  <p>每张任务卡携带精简的 goal（≤160 字）和 context（≤320 字），子 Agent 只看到自己需要的信息，避免上下文污染。</p>
+  <div class="why">原神项目是单 Agent 循环，所有信息都在一个上下文中，容易导致 LLM 注意力分散。保险项目按角色拆分后，每个子 Agent 的上下文精准可控，任务完成质量更高。</div>
+</div>
+
+<h3>2.2 子 Agent 设计：5 个角色怎么分工？</h3>
+
+<p>5 个子 Agent 分两种实现模式：</p>
+
+<table>
+  <tr><th>类型</th><th>Agent</th><th>实现方式</th><th>LLM</th></tr>
+  <tr><td>手动调 RAG + LLM 整理</td><td>retriever、comparator</td><td>goal → LLM 提取关键词 → hybrid_search() → LLM 整理结果</td><td>qwen-plus</td></tr>
+  <tr><td>纯 LLM 调用</td><td>risk_analyzer、compliance、critic</td><td>system_prompt + goal + 上游产出 → LLM → 结构化输出</td><td>qwen-plus / deepseek</td></tr>
+</table>
+
+<p><strong>retriever 和 comparator 需要调 RAG 工具</strong>，因为它们的核心职责是从知识库中检索条款原文。但 Agently 4.x 不支持自定义工具注册，所以采用了"手动调 RAG + LLM 整理"的替代方案：先用 LLM 从 goal/context 中提取 1-3 个搜索关键词，再调用 hybrid_search()，最后用 LLM 整理检索结果。</p>
+
+<p><strong>risk_analyzer、compliance、critic 不需要调工具</strong>，它们的输入是前序 Agent 的产出，只需基于已有材料进行分析。纯 LLM 调用就够了，不需要额外的工具层。</p>
+
+<div class="highlight">
+  <h4>亮点：质疑者 Agent（质量兜底的关键设计）</h4>
+  <p>质疑者是整个系统的质量兜底。它不调用工具，只审查其他 Agent 的产出：</p>
+  <ul>
+    <li><strong>条款引用准确性：</strong>摘录的原文是否真的存在？是否有断章取义？</li>
+    <li><strong>过度推断：</strong>从条款 A 推断出结论 B 是否合理？</li>
+    <li><strong>遗漏检查：</strong>是否遗漏了关键条款或维度？</li>
+    <li><strong>矛盾检查：</strong>结论是否与条款原文矛盾？</li>
+  </ul>
+  <p>关键设计决策：质疑者产出直接写入报告，<strong>不回退重新分析</strong>。这与原神项目的"修补链"教训一致——质疑者发现问题 → 回退 → 重新分析 → 质疑者再发现问题 → 再回退……这种循环在 LLM 系统中很容易触发，且每次循环都消耗 token。质疑者的发现本身就是有价值的输出，让用户决定是否需要重新分析，比 AI 自己决定更可靠。</p>
+  <div class="why">原神项目早期版本加了 Grader 节点评估工具调用必要性，结果 Grader 误判→加短路逻辑→短路逻辑误触发，形成修补链。保险项目从一开始就避免了这个问题：质疑者只标记问题，不触发回退。</div>
+</div>
+
+<h3>2.3 知识库设计：为什么用 800 字段落切片？</h3>
+
+<p>保险条款的文本特征与游戏剧情完全不同：</p>
+
+<table>
+  <tr><th>维度</th><th>游戏剧情（原神）</th><th>保险条款（本项目）</th></tr>
+  <tr><td>文本类型</td><td>叙事文本（对话、场景描述）</td><td>法律文书（条款编号 + 内容）</td></tr>
+  <tr><td>组织结构</td><td>按场景/角色切换</td><td>按条款编号（Q1、Q2...）</td></tr>
+  <tr><td>切片策略</td><td>chunk_natural（角色切换检测）</td><td>chunk_paragraph（段落边界）</td></tr>
+  <tr><td>切片大小</td><td>1500 字</td><td>800 字</td></tr>
+  <tr><td>特殊处理</td><td>保角色发言完整</td><td>PDF 无空行时强制切分</td></tr>
+</table>
+
+<p>800 字的选择基于实际条款长度：一段条款（如"Q2 保障范围"）通常在 500-1500 字，800 字能保证大多数条款段落不被截断。同时 800 字远小于 embedding API 的 8192 token 上限，不会触发超限错误。</p>
+
+<div class="highlight">
+  <h4>亮点：chunk_paragraph 的三层回退策略</h4>
+  <p>PDF 提取的文本可能没有空行分段（如 pdfplumber 提取的表格文本），导致传统段落切分失效。chunk_paragraph 设计了三个回退层：</p>
+  <ol>
+    <li><strong>第一层：</strong>按空行分段（正常情况）</li>
+    <li><strong>第二层：</strong>无空行时按单个换行分段（PDF 常见场景）</li>
+    <li><strong>第三层：</strong>单段超过 800 字时强制按步长切分（极端长段落）</li>
+  </ol>
+  <div class="why">初版只有第一层，导致一个 12417 字的 PDF 被切成 1 片，超过 embedding API 上限直接失败。增加两层回退后，所有 PDF 都能正确切片。</div>
+</div>
+
+<h3>2.4 混合检索：BM25 + 向量 + RRF 融合</h3>
+
+<p>保险条款检索需要同时解决两个问题：</p>
+<ol>
+  <li><strong>精确匹配：</strong>用户搜"免责条款"，需要精确找到包含这个词的条款原文</li>
+  <li><strong>语义匹配：</strong>用户问"不赔的情况有哪些"，条款里写的是"责任免除"——词不一样但意思一样</li>
+</ol>
+
+<p>所以采用 <strong>关键词路（BM25 全文匹配）+ 向量路（余弦相似度）+ RRF 融合</strong> 的混合方案：</p>
+
+<pre><code>用户查询 "雇主责任险 免责条款"
+    ├── 关键词路：遍历所有文档，宽松 AND 匹配（至少一半词命中）
+    │     → 候选结果 > top_k 时调用 qwen3-rerank 重排序
+    └── 向量路：从 NumPy 向量库搜索（余弦相似度）
+           ↓
+    RRF 融合（Reciprocal Rank Fusion，k=60）
+           ↓
+    取 top_k 结果 → 格式化输出</code></pre>
+
+<p>其中的<strong>宽松 AND 匹配</strong>直接复用原神项目的经验：早期版本用严格 AND（所有词必须命中），导致"深渊 本质 设定"因"设定"一词未命中而漏召回关键原文。改为至少一半词命中后，召回率大幅提升。</p>
+
+<h3>2.5 跨项目知识复用策略</h3>
+
+<p>这个项目在设计阶段就明确了复用策略，避免"重复造轮子"：</p>
+
+<table>
+  <tr><th>原神项目模块</th><th>复用方式</th><th>改造内容</th></tr>
+  <tr><td>kb_vector_store.py</td><td>整体复用</td><td>元数据保存格式从 ids+docs 改为 ids+metas 合并</td></tr>
+  <tr><td>RRF 融合算法</td><td>直接复用</td><td>无</td></tr>
+  <tr><td>宽松 AND 搜索</td><td>直接复用 _match_all_in()</td><td>无</td></tr>
+  <tr><td>Snippet 窗口截取</td><td>复用窗口优化逻辑</td><td>无</td></tr>
+  <tr><td>原子写入 + 重试</td><td>复用 _save() 逻辑</td><td>无</td></tr>
+  <tr><td>chunk 切片</td><td>不复用</td><td>chunk_natural → chunk_paragraph（叙事→条款）</td></tr>
+  <tr><td>编排框架</td><td>不复用</td><td>LangGraph → Agently TriggerFlow（单Agent→多Agent）</td></tr>
+  <tr><td>质量控制</td><td>不复用</td><td>Prompt 防御 → 质疑者 Agent</td></tr>
+</table>
+
+<div class="highlight">
+  <h4>亮点：复用决策的边界判断</h4>
+  <p>不是所有模块都复用，也不是所有都重写。决策标准是：</p>
+  <ul>
+    <li><strong>底层工具（向量存储、搜索、融合）：</strong>复用。这些是纯技术组件，与业务无关。</li>
+    <li><strong>切片策略：</strong>重写。保险条款和游戏剧情的文本结构完全不同，硬套会出问题。</li>
+    <li><strong>编排框架：</strong>重选。单 Agent 循环 vs 多 Agent 协作是两种不同的架构范式，LangGraph 适合前者，Agently 适合后者。</li>
+    <li><strong>质量控制：</strong>重设计。Prompt 防御适合"检索-回答"场景，质疑者 Agent 适合"多 Agent 协作"场景。</li>
+  </ul>
+  <div class="why">这种"有选择地复用"比"全盘照搬"或"全部重写"都更高效。底层工具复用节省了 60% 的开发时间，而差异化设计保证了架构与业务场景的匹配。</div>
+</div>
+
+<h3>2.6 踩坑与经验迁移</h3>
+
+<p>从原神项目积累的经验直接避免了多个常见陷阱：</p>
+
+<table>
+  <tr><th>踩坑</th><th>原神项目经历</th><th>本项目的预防</th></tr>
+  <tr><td>PDF 切片失效</td><td>12417 字 PDF 切成 1 片，超过 API 上限</td><td>chunk_paragraph 增加两层回退（换行分段 + 强制切分）</td></tr>
+  <tr><td>小文档不进向量库</td><td>≤9000 字的文档只进 BM25</td><td>去掉 break 和全文模式，所有切片同时进两个轨道</td></tr>
+  <tr><td>元数据丢失</td><td>_save/_load 不对称导致 metadatas 丢失</td><td>ids + metas 合并保存为 [{"id":..., "meta":...}] 格式</td></tr>
+  <tr><td>修补链反模式</td><td>Grader 误判→短路逻辑→更多误判</td><td>质疑者只标记不回退，避免死循环</td></tr>
+  <tr><td>Windows Defender 文件锁</td><td>原子写入偶发 WinError 32</td><td>5 次重试 + 递增退避（2s/4s/6s/8s/10s）</td></tr>
+</table>
+
+<hr>
+
+<!-- ================================================================ -->
+<!-- 第三部分：面试问答 -->
+<!-- ================================================================ -->
+<h2 id="interview"><span class="num">03</span> HR / 面试官常见问题及应对</h2>
+
+<p>以下问题按概率从高到低排列。回答策略是：<strong>先一句话点出核心，再展开 1-2 个具体例子，不要说抽象空话。</strong></p>
+
+<!-- Q1 -->
+<div class="qa">
+  <div class="q">请简单介绍一下这个项目。</div>
+  <div class="a">
+    <p>这是一个基于 Agently TriggerFlow 的多 Agent 协作系统，用于保险条款的智能分析。核心思路是 <strong>主从调度</strong>——主 Agent 把用户问题拆解成 DAG 任务板，然后 5 个角色子 Agent 按依赖关系并行/串行执行，最后汇总生成结构化报告。</p>
+    <p>比如用户问"团体意外险和雇主责任险有什么区别"，主 Agent 会生成 5 张任务卡：两个检索任务并行查条款，对比任务等检索完成后执行，风险分析等对比完成，质疑者最后审查。整个过程自动调度，用户只需等待报告。</p>
+    <p>我从 0 到 1 独立完成了整个项目，包括设计方案、知识库构建、5 个子 Agent 实现、TriggerFlow 编排、结构化报告生成。同时从原神剧情助手项目（LangGraph + 单 Agent 循环）中复用了向量存储、混合检索等底层模块，根据保险条款的文本特征做了差异化改造。</p>
+  </div>
+</div>
+
+<!-- Q2 -->
+<div class="qa">
+  <div class="q">为什么选择 Agently TriggerFlow 而不是 LangGraph？</div>
+  <div class="a">
+    <p><strong>因为两个项目的架构范式不同。</strong>原神剧情助手是"单 Agent + 工具循环"——用户提问，Agent 搜索知识库，回答。这是典型的 ReAct 模式，LangGraph 的 StateGraph + ToolNode 天然适合。</p>
+    <p>保险分析助手是"主 Agent 调度 + 多子 Agent 协作"——一个复杂问题需要拆解成多个独立分析任务，不同角色各司其职。Agently TriggerFlow 原生支持状态管理 + 事件驱动 + DAG 调度，主 Agent 通过 state 控制任务板，子 Agent 产出通过 emit 传递，比 LangGraph 更适合这种"主从调度"场景。</p>
+    <p>另外，从简历角度，两个项目用两个不同的编排框架，证明了我不是"只会用 LangGraph"，而是能根据业务场景选择合适的技术栈。</p>
+  </div>
+</div>
+
+<!-- Q3 -->
+<div class="qa">
+  <div class="q">5 个子 Agent 是怎么分工的？为什么是这 5 个？</div>
+  <div class="a">
+    <p>5 个子 Agent 的设计思路是 <strong>"按分析维度拆分，而非按技术实现拆分"</strong>：</p>
+    <ul>
+      <li><strong>retriever（条款检索）：</strong>从知识库中检索条款原文。这是所有分析的基础，必须先做。</li>
+      <li><strong>comparator（条款对比）：</strong>并排对比多个产品的条款差异。这是用户最常问的问题类型。</li>
+      <li><strong>risk_analyzer（风险分析）：</strong>识别条款中的潜在风险点（免责条款的模糊表述、赔付上限等）。</li>
+      <li><strong>compliance（合规检查）：</strong>检查条款是否符合监管要求（如免责条款是否显著提示）。</li>
+      <li><strong>critic（质疑者）：</strong>批判性审查其他 Agent 的结论，标记可能的错误。</li>
+    </ul>
+    <p>为什么是这 5 个而不是更多？因为再多就是过度设计了。比如可以加一个"保费计算 Agent"，但 13 份文档里没有保费计算规则，加了也没用。Agent 的设计要跟着数据走，不能凭空想象。</p>
+  </div>
+</div>
+
+<!-- Q4 -->
+<div class="qa">
+  <div class="q">质疑者 Agent 为什么只标记不回退？</div>
+  <div class="a">
+    <p>这是从原神项目学到的教训。<strong>"修补链"反模式：质疑者发现问题 → 回退 → 重新分析 → 质疑者再发现问题 → 再回退……</strong>这种循环在 LLM 系统中很容易触发，因为 LLM 每次输出都有随机性，质疑者总能找到新问题。</p>
+    <p>原神项目早期版本加了 Grader 节点评估工具调用必要性，结果 Grader 误判 → 加短路逻辑绕过 Grader → 短路逻辑在新场景误触发。一个质检节点引发了一连串补丁，架构越来越臃肿。</p>
+    <p>所以保险项目从一开始就定下规则：<strong>质疑者产出直接写入报告，不回退。</strong>质疑者的发现本身就是有价值的输出（"这个结论可能不准确，因为……"），让用户决定是否需要重新分析，比 AI 自己决定更可靠。这也符合"做减法不做加法"的设计原则。</p>
+  </div>
+</div>
+
+<!-- Q5 -->
+<div class="qa">
+  <div class="q">LLM 模型是怎么选的？为什么混用 deepseek 和 qwen？</div>
+  <div class="a">
+    <p>按角色分配，而非一刀切：</p>
+    <ul>
+      <li><strong>deepseek-chat：</strong>用于主 Agent（任务拆解需要强规划能力）和质疑者（批判性审查需要强推理）。这两个角色的输出质量直接影响整个系统的可靠性。</li>
+      <li><strong>qwen-plus：</strong>用于检索、对比、风险分析、合规检查、报告主笔。这些是"给定材料做分析"的任务，qwen-plus 的能力足够，且成本更低。</li>
+    </ul>
+    <p>成本对比：如果全用 deepseek，每次问答约 0.18 元；混用后约 0.11 元，节省约 40%。对于个人项目来说，这个差异在开发测试阶段（200 次测试）就能省下 14 元。而且 deepseek 和 qwen 都通过 OpenAI 兼容模式调用，切换成本为零。</p>
+  </div>
+</div>
+
+<!-- Q6 -->
+<div class="qa">
+  <div class="q">向量存储为什么自己用 NumPy 实现？</div>
+  <div class="a">
+    <p>直接复用原神项目的成熟方案。原神项目早期使用过 ChromaDB，但在实践中发现了三个问题：</p>
+    <ul>
+      <li>ChromaDB 底层使用 SQLite，Windows 下 SQLite 有文件锁问题（进程强杀可能丢数据）</li>
+      <li>嵌入式运行时有依赖冲突风险</li>
+      <li>对于 130 条文档的规模，ChromaDB 的额外抽象层带来的收益远小于维护成本</li>
+    </ul>
+    <p>所以用 NumPy 自研了零依赖向量存储方案：每个集合 3 个文件（vectors.npy + docs.json + meta.json），原子写入 + 5 次重试防 Windows Defender 锁定。搜索用余弦相似度（向量已做 L2 归一化，等价于点积），无需额外库。完全掌控数据格式，不会出现"版本升级后旧数据不可读"的问题。</p>
+    <p>这个方案在原神项目 20000+ 文档规模下验证过，保险项目 130 条文档更是绰绰有余。</p>
+  </div>
+</div>
+
+<!-- Q7 -->
+<div class="qa">
+  <div class="q">你是怎么处理 LLM 幻觉问题的？</div>
+  <div class="a">
+    <p>保险条款分析对幻觉的容忍度比游戏剧情更低——条款分析错了可能导致用户做出错误的投保决策。我用了三层防护：</p>
+    <ol>
+      <li><strong>强制 RAG 检索：</strong>retriever 和 comparator 必须先调 hybrid_search() 检索条款原文，再基于检索结果整理。不允许凭训练数据直接回答。</li>
+      <li><strong>条款溯源：</strong>报告中的每条引用都标注来源文件。如果找不到条款原文，诚实声明"未找到相关条款"，不编造。</li>
+      <li><strong>质疑者审查：</strong>在报告生成前，质疑者专门检查条款引用是否准确、是否存在过度推断。虽然不回退，但质疑者的发现会显式标注在报告中，用户可以看到"这个结论可能有问题"的提示。</li>
+    </ol>
+    <p>核心原则和原神项目一致：<strong>找不到就诚实说找不到，找到的一定是真实数据。</strong>用户信任度远高于"什么都能答但经常编造"的体验。</p>
+  </div>
+</div>
+
+<!-- Q8 -->
+<div class="qa">
+  <div class="q">这个项目如果让你重新做一次，你会怎么做？</div>
+  <div class="a">
+    <p>我会在三个地方做得不同：</p>
+    <ol>
+      <li><strong>更早做端到端验证：</strong>目前只验证了各模块能独立运行，但没有跑完整的端到端测试（用户提问 → 完整报告）。如果重新做，我会在核心流程打通后第一时间跑端到端，而不是先做完所有子 Agent。</li>
+      <li><strong>质疑者 Agent 应该参考检索结果：</strong>目前质疑者只审查其他 Agent 的产出，不调工具。但如果质疑者能访问检索结果，就可以做更精确的"原文 vs 结论"对比，而不是仅凭推理判断。这需要质疑者从"纯 LLM"升级为"会调工具"。</li>
+      <li><strong>加一个简单的评测集：</strong>原神项目通过 20 题迭代测试集驱动了 5 次架构重构，效果显著。保险项目也应该建立 5-10 个典型问题 + 参考答案的评测集，用于持续验证分析质量。</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Q9 -->
+<div class="qa">
+  <div class="q">你在团队中的角色是什么？如果加入我们团队能带来什么？</div>
+  <div class="a">
+    <p>两个项目都是独立完成的，覆盖了 <strong>Agent 全栈</strong>：知识库构建、向量检索、多 Agent 架构设计、Prompt 工程、LLM 选型、结构化输出。</p>
+    <p>如果加入团队，我能带来的核心价值是：</p>
+    <ol>
+      <li><strong>Agent 架构判断力：</strong>踩过"过度设计"和"修补链"的坑，知道什么时候该加东西、什么时候该砍东西。不会把简单问题复杂化。</li>
+      <li><strong>跨框架能力：</strong>两个项目分别用了 LangGraph 和 Agently TriggerFlow，证明我能根据业务场景选择合适的技术栈，而非"手里有锤子看什么都是钉子"。</li>
+      <li><strong>知识复用意识：</strong>不会每个项目都从零开始。底层工具复用节省开发时间，差异化设计保证架构匹配。这种"有选择地复用"比"全盘照搬"或"全部重写"都更高效。</li>
+      <li><strong>独立交付能力：</strong>能从 0 到 1 把想法变成可用的产品，不需要别人告诉我每一步怎么做。</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Q10 -->
+<div class="qa">
+  <div class="q">你对 Agent 的未来发展方向怎么看？</div>
+  <div class="a">
+    <p>我认为 Agent 的核心趋势是 <strong>从"单 Agent 工具循环"走向"多 Agent 角色协作"</strong>。</p>
+    <p>从我的两个项目经验来看：</p>
+    <ul>
+      <li>原神剧情助手是典型的单 Agent 工具循环——用户问一个问题，Agent 搜知识库，回答。这是当前 90% 的 Agent 产品的形态。</li>
+      <li>保险分析助手是多 Agent 角色协作——一个复杂问题需要拆解成多个独立分析任务，不同角色各司其职。这更接近真实世界的工作方式。</li>
+    </ul>
+    <p>多 Agent 协作的难点不在于技术实现（TriggerFlow 或 LangGraph 都能做），而在于 <strong>角色设计的合理性</strong>——每个 Agent 的职责边界是否清晰？依赖关系是否合理？质检机制是否过度设计？这些问题没有标准答案，需要根据具体业务场景反复迭代。</p>
+    <p>另外，随着模型能力越来越强，Agent 架构会进一步收敛。但 <strong>Prompt Engineering 的重要性不会降低</strong>——模型越强，Prompt 的精确性越关键，因为微小的措辞差异会被强大的推理能力放大。</p>
+  </div>
+</div>
+
+<!-- 策略建议 -->
+<div class="card" style="margin-top:40px">
+  <h3>面试策略总结</h3>
+  <ol>
+    <li><strong>突出双项目对比：</strong>两个项目用了不同的编排框架（LangGraph vs Agently）、不同的 Agent 模式（单 Agent vs 多 Agent）、不同的质量控制（Prompt 防御 vs 质疑者）。这比单一项目更有说服力，证明你不是"只会一种套路"。</li>
+    <li><strong>展示知识复用能力：</strong>主动说明哪些模块是复用的、哪些是重写的、为什么。这比"两个项目各做各的"更能体现工程素养。</li>
+    <li><strong>用数据说话：</strong>不说"成本降低"，说"从 0.18 元/次降到 0.11 元/次"。不说"切片策略优化"，说"从 1 片 12417 字到 16 片 800 字"。</li>
+    <li><strong>展示自我纠错能力：</strong>主动提从原神项目学到的教训（修补链、过度设计），展示你是怎么把这些经验应用到新项目中的。</li>
+    <li><strong>Agent 岗必聊话题：</strong>多 Agent 协作怎么调度、质疑者怎么设计、幻觉怎么防、LLM 怎么选型、切片策略怎么根据文本特征调整。主动往这些方向引导。</li>
+  </ol>
+</div>
+
+<hr>
+
+<!-- 页脚 -->
+<footer>
+  保险条款智能分析助手 - 项目展示文档 | 独立开发 | 2026.08
+</footer>
+
+</div><!-- .container -->
+
+<script>
+// 星空背景
+const canvas = document.getElementById('starfield');
+const ctx = canvas.getContext('2d');
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',resize);
+const stars=[];
+for(let i=0;i<120;i++){
+  stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.8+0.4,o:Math.random(),s:Math.random()*0.004+0.001});
+}
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(const s of stars){
+    s.o+=s.s;if(s.o>1||s.o<0)s.s=-s.s;
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${s.o*0.6})`;ctx.fill();
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>设计原理教学 - 保险条款智能分析助手</title>
+<style>
+:root {
+  --bg-deep: #0a0e17;
+  --bg-card: #111620;
+  --bg-code: #0d1117;
+  --blue: #5b9bd5;
+  --blue-dim: #4a7fb0;
+  --blue-glow: #7cb8e8;
+  --teal: #4db8a0;
+  --teal-dim: #3a9480;
+  --orange: #d9955b;
+  --text: #d8d2c8;
+  --text-dim: #9a9186;
+  --text-muted: #5a5148;
+  --border: #1e2532;
+  --red: #e06060;
+  --green: #5cb878;
+  --font-display: 'Noto Serif SC', 'SimSun', 'STSong', serif;
+  --font-body: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-mono: 'Cascadia Code', 'Fira Code', 'Consolas', 'Menlo', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);
+  background:var(--bg-deep);
+  color:var(--text);
+  line-height:1.9;
+  min-height:100vh;
+}
+
+/* 星空背景 */
+#starfield{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.2}
+
+/* 导航 */
+nav{
+  position:sticky;top:0;z-index:10;
+  background:rgba(10,14,23,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 40px;display:flex;align-items:center;height:56px;gap:24px;
+  overflow-x:auto;
+}
+nav a{color:var(--text-dim);text-decoration:none;font-size:13px;transition:color .2s;white-space:nowrap}
+nav a:hover{color:var(--blue)}
+nav .brand{font-family:var(--font-display);color:var(--blue);font-size:16px;margin-right:auto;white-space:nowrap}
+
+/* 内容容器 */
+.container{max-width:920px;margin:0 auto;padding:60px 40px 120px;position:relative;z-index:1}
+
+/* 标题 */
+h1{font-family:var(--font-display);font-size:38px;color:var(--blue-glow);margin-bottom:12px;letter-spacing:2px}
+.subtitle{font-size:16px;color:var(--text-dim);margin-bottom:40px}
+h2{
+  font-family:var(--font-display);font-size:26px;color:var(--blue);
+  margin:80px 0 20px;padding-bottom:12px;
+  border-bottom:2px solid var(--border);
+  display:flex;align-items:baseline;gap:14px;
+}
+h2 .num{font-size:13px;color:var(--text-muted);font-family:var(--font-mono)}
+h2 .question{font-size:15px;color:var(--teal-dim);font-family:var(--font-body);font-weight:normal;margin-left:auto}
+h3{font-size:19px;color:var(--teal);margin:36px 0 14px}
+h4{font-size:16px;color:var(--blue-dim);margin:24px 0 10px}
+
+/* 段落 */
+p{margin-bottom:16px;text-align:justify}
+strong{color:var(--blue-dim)}
+
+/* 卡片 */
+.card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:10px;padding:26px 30px;margin-bottom:24px;
+}
+.card h3,.card h4{margin-top:0}
+
+/* 比喻卡片：教学核心元素 */
+.analogy{
+  border-left:4px solid var(--orange);
+  background:linear-gradient(90deg, rgba(217,149,91,.08), rgba(17,22,32,.4));
+  border-radius:0 10px 10px 0;
+  padding:20px 26px;margin:20px 0;
+}
+.analogy .label{
+  display:inline-block;font-size:12px;font-family:var(--font-mono);
+  color:var(--orange);border:1px solid rgba(217,149,91,.4);
+  padding:2px 10px;border-radius:4px;margin-bottom:10px;
+}
+.analogy p{margin-bottom:8px}
+.analogy p:last-child{margin-bottom:0}
+
+/* 正误对比 */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.compare .bad,.compare .good{
+  border-radius:8px;padding:18px 22px;font-size:14px;
+}
+.compare .bad{background:rgba(224,96,96,.07);border:1px solid rgba(224,96,96,.3)}
+.compare .good{background:rgba(92,184,120,.07);border:1px solid rgba(92,184,120,.3)}
+.compare .head{font-weight:700;margin-bottom:8px;font-size:13px;font-family:var(--font-mono)}
+.compare .bad .head{color:var(--red)}
+.compare .good .head{color:var(--green)}
+.compare ul{margin:8px 0 0 18px}
+.compare li{margin-bottom:6px}
+
+/* 要点提炼 */
+.keypoint{
+  background:rgba(91,155,213,.08);border:1px solid rgba(91,155,213,.3);
+  border-radius:8px;padding:16px 22px;margin:20px 0;
+}
+.keypoint::before{
+  content:"本节要点";display:block;
+  color:var(--blue);font-weight:700;font-size:13px;font-family:var(--font-mono);
+  margin-bottom:8px;
+}
+.keypoint p{margin-bottom:6px}
+.keypoint p:last-child{margin-bottom:0}
+
+/* 思考题 */
+.think{
+  background:rgba(77,184,160,.06);border:1px dashed rgba(77,184,160,.4);
+  border-radius:8px;padding:16px 22px;margin:20px 0;font-size:14px;
+}
+.think::before{
+  content:"停下来想一想";display:block;
+  color:var(--teal);font-weight:700;font-size:13px;font-family:var(--font-mono);
+  margin-bottom:8px;
+}
+.think details{margin-top:8px}
+.think summary{cursor:pointer;color:var(--teal-dim);font-size:13px}
+.think .answer{margin-top:8px;color:var(--text-dim);padding-top:8px;border-top:1px dashed rgba(77,184,160,.25)}
+
+/* 标签 */
+.tag{
+  display:inline-block;padding:3px 10px;border-radius:4px;
+  font-size:12px;font-family:var(--font-mono);margin:2px 4px 2px 0;
+}
+.tag-blue{background:rgba(91,155,213,.15);color:var(--blue-dim)}
+.tag-teal{background:rgba(77,184,160,.12);color:var(--teal-dim)}
+.tag-red{background:rgba(224,96,96,.12);color:var(--red)}
+.tag-green{background:rgba(92,184,120,.12);color:var(--green)}
+
+/* 列表 */
+ul,ol{margin:10px 0 18px 24px}
+li{margin-bottom:10px}
+li::marker{color:var(--blue-dim)}
+
+/* 代码块 */
+code{font-family:var(--font-mono);font-size:13px;background:var(--bg-code);padding:2px 6px;border-radius:3px;color:var(--teal-dim)}
+pre{background:var(--bg-code);border:1px solid var(--border);border-radius:8px;padding:20px 24px;overflow-x:auto;margin:18px 0;line-height:1.7;font-size:13px}
+pre code{background:none;padding:0;color:var(--text-dim)}
+
+/* 引用 */
+blockquote{
+  border-left:3px solid var(--blue-dim);padding:8px 16px;margin:16px 0;
+  color:var(--text-dim);font-style:italic;background:rgba(91,155,213,.05);
+}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--blue-dim);font-weight:600;background:rgba(17,22,32,.6)}
+td{color:var(--text)}
+
+/* 分割线 */
+hr{border:none;border-top:1px solid var(--border);margin:56px 0}
+
+/* 页脚 */
+footer{text-align:center;padding:20px;color:var(--text-muted);font-size:13px;border-top:1px solid var(--border)}
+
+/* 步骤流程条 */
+.steps{display:flex;align-items:stretch;gap:0;margin:24px 0;flex-wrap:wrap}
+.step{
+  flex:1;min-width:130px;background:var(--bg-card);border:1px solid var(--border);
+  padding:14px 16px;position:relative;text-align:center;font-size:13px;
+}
+.step:first-child{border-radius:8px 0 0 8px}
+.step:last-child{border-radius:0 8px 8px 0}
+.step .n{display:block;color:var(--blue);font-family:var(--font-mono);font-size:18px;font-weight:700;margin-bottom:4px}
+.step .d{color:var(--text-dim);font-size:12px;margin-top:4px;display:block}
+
+/* 响应式 */
+@media(max-width:768px){
+  .container{padding:40px 20px 80px}
+  h1{font-size:28px}
+  h2{font-size:21px;flex-wrap:wrap}
+  h2 .question{margin-left:0;width:100%}
+  nav{padding:0 16px;gap:14px}
+  .card{padding:18px}
+  .compare{grid-template-columns:1fr}
+  .steps{flex-direction:column}
+  .step{border-radius:8px!important;margin-bottom:6px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<nav>
+  <span class="brand">设计原理教学</span>
+  <a href="#ch0">全貌</a>
+  <a href="#ch1">LLM的局限</a>
+  <a href="#ch2">RAG</a>
+  <a href="#ch3">切片</a>
+  <a href="#ch4">混合检索</a>
+  <a href="#ch5">多Agent</a>
+  <a href="#ch6">任务板</a>
+  <a href="#ch7">质疑者</a>
+  <a href="#ch8">LLM选型</a>
+  <a href="#ch9">总结</a>
+</nav>
+
+<div class="container">
+
+<!-- ===== 头部 ===== -->
+<h1>保险条款智能分析助手<br>设计原理教学</h1>
+<p class="subtitle">从零开始，用大白话讲清楚这个系统的每个设计决策 -- 它为什么这么做的，背后的原理是什么</p>
+
+<blockquote>
+  这份文档不教你写代码，而是教你"看懂设计"。读完之后，你应该能回答：为什么不是一个 Agent 而是五个？为什么搜索要用两种方式混着用？为什么切片是 800 字而不是 8000 字？为什么质疑者发现问题后不自动重来？
+</blockquote>
+
+<div class="keypoint">
+  <p><strong>学习路径建议：</strong>按章节顺序读。第 0-4 章讲"检索"这条线（怎么让 AI 找到正确的条款原文），第 5-8 章讲"协作"这条线（怎么让多个 AI 分工干活），第 9 章把两条线合起来看全貌。</p>
+</div>
+
+<hr>
+
+<!-- ================================================================ -->
+<h2 id="ch0"><span class="num">CH 0</span> 先看全貌：这个系统到底在干什么 <span class="question">读完后你能向别人描述整个系统</span></h2>
+
+<p>先忘掉所有技术名词。我们用一个公司里的场景来理解这个系统。</p>
+
+<div class="analogy">
+  <span class="label">核心比喻</span>
+  <p>想象你是一家企业的老板，桌上放着 13 份保险公司的条款文档。你问了一句：<strong>"团体意外险和雇主责任险，到底有什么区别？我该买哪个？"</strong></p>
+  <p>你不会自己去翻这 13 份文件（太厚了），而是把问题交给你的<strong>项目经理</strong>。项目经理想了想，把活拆成几件，派给手下的专员：</p>
+  <p>1. 让<strong>资料员</strong>把两份保险的条款原文找出来<br>
+  2. 让<strong>分析师</strong>把两份条款并排对比<br>
+  3. 让<strong>风控</strong>看看条款里有没有坑<br>
+  4. 让<strong>法务</strong>检查条款合不合规<br>
+  5. 最后让<strong>一位爱抬杠的顾问</strong>把前面所有人的结论挑一遍毛病</p>
+  <p>所有人干完后，项目经理汇总成一份报告交给你。</p>
+</div>
+
+<p>这个系统做的事情一模一样，只是把"人"换成了"AI"：</p>
+
+<table>
+  <tr><th>公司里的角色</th><th>系统里的对应</th><th>干什么</th></tr>
+  <tr><td>老板（你）</td><td>用户</td><td>用大白话提问</td></tr>
+  <tr><td>项目经理</td><td>主 Agent</td><td>拆解问题、派活、汇总报告</td></tr>
+  <tr><td>资料员</td><td>retriever（检索 Agent）</td><td>从知识库里找出条款原文</td></tr>
+  <tr><td>分析师</td><td>comparator（对比 Agent）</td><td>并排对比多份条款</td></tr>
+  <tr><td>风控</td><td>risk_analyzer（风险分析 Agent）</td><td>识别条款里的坑</td></tr>
+  <tr><td>法务</td><td>compliance（合规 Agent）</td><td>检查条款是否符合监管要求</td></tr>
+  <tr><td>爱抬杠的顾问</td><td>critic（质疑者 Agent）</td><td>给所有人的结论挑毛病</td></tr>
+</table>
+
+<p>整个系统的运行流程，用一句话说就是：</p>
+
+<pre><code>你提问
+  → 项目经理（主 Agent）把问题拆成任务清单
+  → 各专员（子 Agent）按顺序/并行干活
+  → 项目经理汇总所有结果，写成报告给你</code></pre>
+
+<p>接下来的章节，就是回答这个流程里每一步的"为什么"。</p>
+
+<hr>
+
+<!-- ================================================================ -->
+<h2 id="ch1"><span class="num">CH 1</span> 为什么不能直接问 LLM？ <span class="question">理解整个系统存在的理由</span></h2>
+
+<p>你可能会想：现在的大模型（ChatGPT、通义千问、DeepSeek）这么聪明，我直接把问题丢给它不就行了？为什么要搞这么复杂的一套系统？</p>
+
+<p>因为直接问 LLM 有<strong>两个致命问题</strong>。</p>
+
+<h3>致命问题一：LLM 没读过你的保险条款</h3>
+
+<p>LLM 的知识来自训练数据（公开的互联网文本）。平安产险这 13 份具体条款文档，LLM 大概率没见过，就算见过类似的，也记不住逐字逐句的原文。</p>
+
+<p>这时候你问"雇主责任险的误工费用赔不赔"，LLM 会怎么做？它会<strong>根据训练数据里见过的保险知识，编一个"看起来像那么回事"的答案</strong>。这就是臭名昭著的"幻觉"（Hallucination）。</p>
+
+<div class="compare">
+  <div class="bad">
+    <div class="head">直接问 LLM（闭卷考试）</div>
+    <ul>
+      <li>LLM：根据我的印象，雇主责任险一般赔误工费……（可能编错）</li>
+      <li>答案无法验证，错了你也不知道</li>
+      <li>保险场景下，编错的代价是真实的金钱损失</li>
+    </ul>
+  </div>
+  <div class="good">
+    <div class="head">查了条款再答（开卷考试）</div>
+    <ul>
+      <li>系统：先检索到条款原文 "误工费用（C款不赔）"</li>
+      <li>答案基于真实条款，且标注了出处</li>
+      <li>你可以翻到原文核实</li>
+    </ul>
+  </div>
+</div>
+
+<h3>致命问题二：一次让 LLM 干太多事，它会顾此失彼</h3>
+
+<p>假设你把 13 份条款全文（几万字）和问题一起塞给 LLM，让它"检索 + 对比 + 风险分析 + 合规检查 + 写报告"一步到位。会发生什么？</p>
+
+<ul>
+  <li><strong>注意力被稀释：</strong>LLM 面对几万字文本，天然会跳读、漏细节。这不是它"偷懒"，是注意力机制的本质限制——就像让你在 5 分钟内读完一本 300 页的书并写读书笔记，你也只能走马观花。</li>
+  <li><strong>任务之间互相干扰：</strong>"找原文"要求精确、抠字眼；"写报告"要求概括、提炼。让一个大脑同时做这两件相反的事，两边都做不好。</li>
+  <li><strong>出错了无法定位：</strong>如果最终报告里有个错误，你根本不知道是哪一步错的——是检索漏了？对比错了？还是写报告时编造的？</li>
+</ul>
+
+<div class="keypoint">
+  <p><strong>这一章的结论，是整个系统的两块基石：</strong></p>
+  <p>1. LLM 不懂你的私有文档 → 需要 <strong>RAG</strong>（先检索原文，再基于原文回答）→ 第 2、3、4 章讲</p>
+  <p>2. 一个 LLM 干所有事干不好 → 需要 <strong>多 Agent 分工</strong>（每个 Agent 只干一件事）→ 第 5、6、7 章讲</p>
+</div>
+
+<hr>
+
+<!-- ================================================================ -->
+<h2 id="ch2"><span class="num">CH 2</span> RAG：让 LLM 从"闭卷考试"变成"开卷考试" <span class="question">理解检索增强生成的原理</span></h2>
+
+<h3>2.1 RAG 是什么？</h3>
+
+<p>RAG（Retrieval-Augmented Generation，检索增强生成）这个名字唬人，其实思想特别朴素：</p>
+
+<div class="analogy">
+  <span class="label">核心比喻</span>
+  <p><strong>闭卷考试 vs 开卷考试。</strong></p>
+  <p>闭卷考试：全凭记忆答题，记不清就瞎编 → 这就是裸用 LLM。</p>
+  <p>开卷考试：先翻书找到相关页，再照着书上的内容组织答案 → 这就是 RAG。</p>
+  <p>LLM 依然是那个"答题的学生"，只是我们在它答题前，先把"书上相关的那几页"找出来放在它面前。它的任务从"凭记忆回答"变成了"根据给定材料回答"，幻觉自然大幅减少。</p>
+</div>
+
+<p>RAG 的标准三步走：</p>
+
+<div class="steps">
+  <div class="step"><span class="n">1</span>切片<div class="d">把长文档切成小段</div></div>
+  <div class="step"><span class="n">2</span>入库<div class="d">把小段处理好存起来</div></div>
+  <div class="step"><span class="n">3</span>检索<div class="d">提问时找出最相关的几段</div></div>
+  <div class="step"><span class="n">4</span>生成<div class="d">LLM 基于这几段写答案</div></div>
+</div>
+
+<h3>2.2 为什么不能把整份文档直接塞给 LLM？</h3>
+
+<p>既然开卷考试好，那把 13 份条款全文都给 LLM 不就行了？不行，有三个硬限制：</p>
+
+<ol>
+  <li><strong>上下文窗口装不下：</strong>LLM 一次能读的字数有上限。几万字的条款塞进去，要么超限报错，要么把真正的问题挤没了。</li>
+  <li><strong>注意力稀释：</strong>就算装得下，给的信息越多，LLM 越难抓住重点。给 3 段相关条款，它答得又准又稳；给 3 万字全文，它反而漏掉关键条款。</li>
+  <li><strong>成本浪费：</strong>LLM 按读入的字数收费。每次提问都喂几万字，等于每次考试都把整本书复印一遍。</li>
+</ol>
+
+<p>所以必须做"检索"这一步：<strong>从几万字里，精准捞出和问题最相关的几小段（比如 5 段，共三四千字），只把这些喂给 LLM。</strong></p>
+
+<h3>2.3 检索怎么判断"相关"？</h3>
+
+<p>这就是核心技术问题了。人判断相关性靠的是"理解意思"，但计算机怎么判断"雇主责任险保什么"和"Q2 雇主责任险的保障范围"是相关的？</p>
+
+<p>目前主流有两条路，各有各的判断逻辑：</p>
+
+<table>
+  <tr><th>方式</th><th>判断逻辑</th><th>像什么</th></tr>
+  <tr><td>关键词匹配（BM25）</td><td>问题和文本有没有<strong>共同的词</strong></td><td>用 Ctrl+F 在文档里搜关键字</td></tr>
+  <tr><td>向量匹配（语义搜索）</td><td>问题和文本的<strong>意思</strong>像不像</td><td>问一个读过全文的朋友"哪段讲了这事"</td></tr>
+</table>
+
+<p>这两条路各有致命短板，所以实际系统里<strong>两条路都要用</strong>——这就是第 4 章要讲的"混合检索"。但在那之前，得先解决一个前置问题：文档太长，没法直接整体匹配，得先切成小块。这就是第 3 章。</p>
+
+<div class="think">
+  既然关键词匹配就是找共同的词，那"雇主责任险保什么"这个问题，和条款原文"Q2 雇主责任险的保障范围"能匹配上吗？
+  <details>
+    <summary>点这里看分析</summary>
+    <div class="answer">
+      能匹配上"雇主责任险"这四个字，但"保什么"和"保障范围"字面上完全不同。所以纯关键词匹配会找到这段（因为产品名命中），但得分不高。如果用户问得更口语化，比如"员工出事了这个险管不管"，关键词匹配可能彻底失效——因为条款里根本没有"管不管"这种大白话。这就是需要语义搜索的原因。
+    </div>
+  </details>
+</div>
+
+<hr>
+
+<!-- ================================================================ -->
+<h2 id="ch3"><span class="num">CH 3</span> 切片的艺术：为什么是 800 字？ <span class="question">理解入库前的预处理决策</span></h2>
+
+<h3>3.1 为什么要切片？</h3>
+
+<p>检索的最小单位不是"一份文档"，而是"一小段文本"。原因很直接：检索的终点是把相关片段喂给 LLM，如果检索结果直接返回一整份 1 万字的条款，那等于没检索——又回到了注意力稀释的老问题。</p>
+
+<p>所以入库前，要先把每份文档切成若干小段（chunk），检索时以段为单位打分、返回。</p>
+
+<h3>3.2 切多大？一个两难的权衡</h3>
+
+<div class="compare">
+  <div class="bad">
+    <div class="head">切太大（比如 8000 字一段）</div>
+    <ul>
+      <li>一段里什么都有，语义被"稀释"——向量无法聚焦到具体含义</li>
+      <li>可能超过向量化 API 的上限（8192 token）</li>
+      <li>检索返回一大段，LLM 还是要从里面捞针</li>
+    </ul>
+  </div>
+  <div class="bad" style="border-color:rgba(224,96,96,.3)">
+    <div class="head">切太小（比如 100 字一段）</div>
+    <ul>
+      <li>上下文断裂："本条款不赔误工费"前半句在上一段，后半句在下一段</li>
+      <li>每段信息量太少，LLM 拿到的片段前言不搭后语</li>
+      <li>段数爆炸，检索噪音变大</li>
+    </ul>
+  </div>
+</div>
+
+<p>本项目选 <strong>800 字</strong>，依据来自数据本身：保险条款的一段（如"Q2 保障范围"）通常在 500-1500 字之间，800 字能保证<strong>大多数条款段落完整保留</strong>，又远低于 API 上限。</p>
+
+<div class="keypoint">
+  <p><strong>切片大小的选择没有标准答案，跟着数据走。</strong>先看你的文档"自然段落"一般多长，再选一个能容纳大多数完整段落的尺寸。原神剧情项目选 1500 字，因为对话场景更长；保险条款选 800 字，因为条款段落更短。</p>
+</div>
+
+<h3>3.3 为什么相邻两段要重叠 100 字？</h3>
+
+<p>想象一条关键的免责条款恰好横跨两个切片的边界：</p>
+
+<pre><code>切片A: "……以下情况本公司不承担赔偿责任：7. 被保险人因疾病
+        导致的身故，除非……"（到这里被切断）
+
+切片B: "（接上文）……投保前已患有的疾病，本公司按约定比例赔付。"</code></pre>
+
+<p>如果检索只命中了切片 A，LLM 看到的就是一条"被腰斩"的条款，可能得出完全错误的结论。</p>
+
+<p>解决办法很朴素：<strong>每个切片开头，重复上一个切片末尾的 100 字。</strong>这样无论从哪个切片命中，边界处的句子都有完整的一份存在于某个切片里。代价只是存储多了百分之十几，完全可以接受。</p>
+
+<h3>3.4 按什么边界切？为什么用"段落"而不是"角色切换"？</h3>
+
+<p>切片要"顺着文本自己的结构切"，不同文本的自然结构不一样：</p>
+
+<table>
+  <tr><th>项目</th><th>文本类型</th><th>自然结构</th><th>切分策略</th></tr>
+  <tr><td>原神剧情助手</td><td>游戏剧情对话</td><td>场景、角色发言的切换</td><td>chunk_natural（在场景/角色切换处切）</td></tr>
+  <tr><td>本项目</td><td>保险条款</td><td>条款编号 + 段落</td><td>chunk_paragraph（在段落边界切）</td></tr>
+</table>
+
+<p>条款文本没有"角色发言"，硬套对话切分逻辑毫无意义。反过来，用段落边界切保险条款，恰好和"Q1、Q2、第3条"这种条款编号结构吻合。</p>
+
+<h3>3.5 现实总是不理想：PDF 解析出来的文本没有段落怎么办？</h3>
+
+<p>设计中有个很典型的工程坑：pdfplumber 从 PDF 提取的文本，经常<strong>没有空行</strong>——整份文档就是一个"超级段落"。如果切分逻辑只认空行，12417 字的文档会被切成 1 片，直接撑爆向量化 API 的上限。</p>
+
+<p>所以 chunk_paragraph 设计了<strong>三层回退</strong>：</p>
+
+<pre><code>第一层：按空行分段          （正常文档）
+   ↓ 如果没有空行
+第二层：按单个换行分段       （PDF 提取的常见情况）
+   ↓ 如果某一段还是超过 800 字
+第三层：不管三七二十一，按固定步长硬切（表格、超长条款）</code></pre>
+
+<div class="analogy">
+  <span class="label">设计哲理</span>
+  <p>这三层回退体现了一个重要的工程思维：<strong>理想规则处理 80% 的情况，回退机制兜住剩下 20% 的脏数据。</strong>真实世界的数据永远不干净——PDF 没空行、表格提取出来是一整坨、TXT 可能是 GBK 编码。与其假设数据完美，不如为脏数据准备好退路。</p>
+</div>
+
+<hr>
+
+<!-- ================================================================ -->
+<h2 id="ch4"><span class="num">CH 4</span> 混合检索：两种搜索为什么要混着用？ <span class="question">理解本系统最核心的检索设计</span></h2>
+
+<p>第 2 章留了个问题：关键词匹配和向量匹配各有短板。这一章详细说清楚，以及怎么用 RRF 把两条路的结果融合起来。</p>
+
+<h3>4.1 关键词匹配：精确但死板</h3>
+
+<p>关键词匹配（本项目用 BM25 的思路）的逻辑：<strong>问题和某段文本共享的词越多、词越稀有，越相关。</strong></p>
+
+<ul>
+  <li><strong>强项：</strong>搜专有名词极其精准。搜"雇主责任险"，包含这四个字的条款一段不落。</li>
+  <li><strong>死穴：</strong>要求"字面相同"。用户问"什么情况不赔"，条款里写的是"责任免除"——意思一模一样，字面零重合，直接搜不到。</li>
+</ul>
+
+<h3>4.2 向量匹配：懂意思但不精确</h3>
+
+<p>向量匹配的逻辑分两步：</p>
+
+<ol>
+  <li><strong>向量化（入库时）：</strong>用一个嵌入模型（本项目是 text-embedding-v4）把每段文本变成一串 1024 个数字（向量）。这串数字捕捉了文本的"意思"——意思相近的文本，算出来的向量也相近。</li>
+  <li><strong>相似度计算（检索时）：</strong>把问题也变成向量，然后算它跟库里每个向量的"夹角"。夹角越小（余弦相似度越高），意思越接近。</li>
+</ol>
+
+<div class="analogy">
+  <span class="label">核心比喻</span>
+  <p>向量就像每段文本在"语义地图"上的 GPS 坐标。"什么情况不赔"和"责任免除条款"虽然字面不同，但在地图上的坐标紧挨着。向量搜索就是找"离问题坐标最近的几个点"。</p>
+</div>
+
+<ul>
+  <li><strong>强项：</strong>能理解同义表达。"不赔"能找到"责任免除"，"员工出事"能找到"工伤事故"。</li>
+  <li><strong>死穴：</strong>对精确的专名、编号、数字不敏感。"平安雇主安心保 2025 版"和"平安雇主安心保 2024 版"语义几乎一样，向量分不出来——但它们是两款不同的产品。</li>
+</ul>
+
+<h3>4.3 混合检索：让两个评委互相补台</h3>
+
+<p>既然一条路管"字面精确"，一条路管"意思相近"，那最直接的想法就是：<strong>两条路都跑一遍，把结果合并。</strong></p>
+
+<pre><code>用户查询 "雇主责任险 什么情况不赔"
+        │
+        ├── 关键词路：找到字面上含"雇主责任险""不赔"的段落
+        │
+        └── 向量路：找到语义上讲"免责""除外责任"的段落
+        │
+        ▼
+   融合两路结果 → 取综合排名最高的前几段</code></pre>
+
+<h3>4.4 RRF 融合：怎么合并两个排行榜？</h3>
+
+<p>两条路各给出一份排名，怎么合成一份？麻烦在于：关键词路的得分（BM25 分数）和向量路的得分（余弦相似度）<strong>量纲完全不同</strong>，没法直接相加——一个是 12.7 分，一个是 0.83 分，加起来没有意义。</p>
+
+<p>RRF（Reciprocal Rank Fusion，倒数排名融合）的思路非常巧妙：<strong>不看分数，只看名次。</strong></p>
+
+<div class="analogy">
+  <span class="label">核心比喻</span>
+  <p>两位评委给歌手打分，一个百分制，一个十分制，分数没法直接比。但如果只看名次——"A 评委把它排第 2，B 评委把它排第 3"——名次是可以直接比较的。</p>
+  <p>RRF 给每个结果算一个融合分：1/(60+路A名次) + 1/(60+路B名次)。两路都排得靠前的结果，融合分一定高；只在一路靠前的，分数中等；都靠后的，淘汰。公式里的 60 是个平滑常数，防止"某一路排第 1"产生过大的统治力。</p>
+</div>
+
+<h3>4.5 三个细节优化</h3>
+
+<h4>优化一：宽松 AND，而不是严格 AND</h4>
+
+<p>关键词路最初用"严格 AND"：查询里每个词都必须在文本中出现才算命中。结果翻车了——查"深渊 本质 设定"时，含有关键答案的文档因为没有"设定"这个词被整条过滤掉。</p>
+
+<p>改成<strong>宽松 AND：至少一半的词命中就算命中。</strong>牺牲一点精确度，换来召回率大幅提升。宁可多捞几条让后面的排序去筛，也不能一开始就把正确结果漏掉。</p>
+
+<h4>优化二：Snippet 窗口截取</h4>
+
+<p>关键词路在一份长文档里命中后，只截取"覆盖最多搜索词"的一小段窗口返回，而不是把整份文档返回。理由和切片一样：给 LLM 的信息越少越精，效果越好。</p>
+
+<h4>优化三：Reranker 精排</h4>
+
+<p>关键词路初筛出候选后，如果候选比需要的多，就再请一个专门的重排序模型（qwen3-rerank）做一遍"精排"。相当于粗选出 15 个候选，再请专家复核一遍选出最好的 5 个。</p>
+
+<div class="keypoint">
+  <p><strong>本章核心逻辑链：</strong>单一路径有死穴 → 双路互补 → 分数量纲不同没法加 → 用名次融合（RRF）→ 宽松 AND 保召回 → Snippet 保精度 → Reranker 做终筛。每一环都是在"宁可多不可漏"和"给 LLM 的信息要少而精"之间找平衡。</p>
+</div>
+
+<div class="think">
+  为什么向量路不用 Reranker，只有关键词路用了？
+  <details>
+    <summary>点这里看分析</summary>
+    <div class="answer">
+      向量路的余弦相似度本身就是"语义精排"——嵌入模型已经把意思相近程度算得很细了。而关键词路的 BM25 只看词频和稀有度，不理解意思，所以需要一个懂语义的 Reranker 补一道精排。这是"各取所长"：向量路自带语义理解，关键词路需要外挂语义理解。
+    </div>
+  </details>
+</div>
+
+<hr>
+
+<!-- ================================================================ -->
+<h2 id="ch5"><span class="num">CH 5</span> 为什么要 5 个子 Agent，而不是 1 个？ <span class="question">理解多 Agent 分工的必要性</span></h2>
+
+<p>现在检索的问题解决了——任何 Agent 都能拿到准确的条款原文。接下来的问题是：分析工作本身，该让几个 AI 来干？</p>
+
+<h3>5.1 一个 Agent 干所有事，会发生什么？</h3>
+
+<p>假设只设一个 Agent，给它一个超级 Prompt："请你检索条款、对比差异、分析风险、检查合规、自我质疑，然后写出报告。"实际运行中会出现三个问题：</p>
+
+<ol>
+  <li><strong>角色混淆：</strong>"检索"要求抠字眼、只引用原文；"分析"要求推断、提炼；"写作"要求流畅、概括。这些要求写在同一个 Prompt 里互相打架，LLM 顾此失彼。</li>
+  <li><strong>上下文膨胀：</strong>一个 Agent 的上下文里塞满检索结果、中间分析、最终报告草稿，几万字堆在一起，又回到注意力稀释的老问题。</li>
+  <li><strong>无法并行：</strong>检索"团体意外险"和检索"雇主责任险"是两件互不依赖的事，一个 Agent 只能串行做完一件再做一件，白白浪费时间。</li>
+</ol>
+
+<div class="analogy">
+  <span class="label">核心比喻</span>
+  <p>这就是"全栈杂工"和"专业团队"的区别。小公司创业时一个人身兼数职可以凑合，但一旦任务变复杂、质量要求变高，就必须分工——资料员专心找资料，分析师专心做分析，各有各的工作台，互不干扰。</p>
+</div>
+
+<h3>5.2 为什么是这 5 个角色？</h3>
+
+<p>角色拆分的原则：<strong>按"分析维度"拆，不按"技术实现"拆。</strong>每一个角色对应用户真正关心的一类问题：</p>
+
+<table>
+  <tr><th>Agent</th><th>回答的用户问题</th><th>需要检索吗</th></tr>
+  <tr><td>retriever 检索</td><td>"条款原文是怎么写的？"</td><td>需要（它专门干这个）</td></tr>
+  <tr><td>comparator 对比</td><td>"两款产品有什么区别？"</td><td>需要（要检索多款产品的条款）</td></tr>
+  <tr><td>risk_analyzer 风险分析</td><td>"这条款里有什么坑？"</td><td>不需要（基于检索结果分析）</td></tr>
+  <tr><td>compliance 合规</td><td>"这条款符合监管要求吗？"</td><td>不需要（基于检索结果检查）</td></tr>
+  <tr><td>critic 质疑者</td><td>"前面的结论靠谱吗？"</td><td>不需要（审查别人的产出）</td></tr>
+</table>
+
+<p>注意一个细节：<strong>为什么风险分析、合规、质疑者不调检索工具？</strong>因为它们的输入就是检索 Agent 的产出。让它们再检索一遍，既浪费又可能引入不一致。每个 Agent 只拿自己需要的信息，这叫"上下文隔离"——信息给少了不行，给多了同样有害。</p>
+
+<h3>5.3 为什么是 5 个，不是 8 个或 3 个？</h3>
+
+<p>数量由两样东西决定：</p>
+
+<ol>
+  <li><strong>数据支撑：</strong>能不能加"保费计算 Agent"？不能——13 份文档里没有保费计算公式，加了它也只能瞎编。Agent 的设计跟着数据走，不能凭空想象。</li>
+  <li><strong>复杂度上限：</strong>Agent 越多，调度的依赖关系越复杂，出错面越大。5 个角色已经覆盖了"查原文、做对比、找风险、查合规、做质检"这条完整链路，够用就停。</li>
+</ol>
+
+<div class="keypoint">
+  <p>多 Agent 设计的本质权衡：<strong>分工带来质量和并行，但每多一个 Agent 就多一份调度成本和出错可能。</strong>好的角色设计是"每个 Agent 都有不可替代的独立价值，且数量少到调度关系一目了然"。</p>
+</div>
+
+<hr>
+
+<!-- ================================================================ -->
+<h2 id="ch6"><span class="num">CH 6</span> 任务板与 DAG：项目经理怎么派活？ <span class="question">理解调度机制的工作原理</span></h2>
+
+<h3>6.1 主 Agent 接到问题后干什么？</h3>
+
+<p>用户问"团体意外险和雇主责任险有什么区别"，主 Agent（项目经理）不直接干活，而是先列一张<strong>任务清单（任务板）</strong>：</p>
+
+<pre><code>任务卡1: retrieve_employer   | 派给 retriever   | 前置: 无
+任务卡2: retrieve_group      | 派给 retriever   | 前置: 无
+任务卡3: compare_coverage    | 派给 comparator  | 前置: 任务卡1, 任务卡2
+任务卡4: risk_analysis       | 派给 risk_analyzer| 前置: 任务卡3
+任务卡5: critic_review       | 派给 critic      | 前置: 任务卡4</code></pre>
+
+<p>每张任务卡上有三样关键信息：<strong>派给谁、干什么（goal）、等谁（depends_on）。</strong></p>
+
+<h3>6.2 为什么要写清楚"等谁"？</h3>
+
+<p>因为任务之间有依赖关系：<strong>对比必须等两份条款都检索到手，风险分析必须等对比结论出来。</strong>如果调度乱了，对比 Agent 在检索完成前就开工，它只能对着空气分析。</p>
+
+<p>这种"任务 + 依赖"的结构，在计算机科学里有个标准名字：<strong>DAG（有向无环图）</strong>。</p>
+
+<div class="analogy">
+  <span class="label">核心比喻</span>
+  <p>DAG 就是装修工序表：水电和木工可以同时进行（互不依赖），但刷漆必须等木工完成（有依赖），而所有工序都不能形成环——不能"刷漆等木工、木工等刷漆"，否则永远开不了工。调度器按 DAG 干活的原则只有一条：<strong>一个任务的所有前置都完成了，它就可以开工。</strong></p>
+</div>
+
+<p>这个规则自动带来一个好处：<strong>并行不用专门设计，是依赖关系的自然结果。</strong>任务卡 1 和任务卡 2 互不依赖，所以它们天然可以同时跑。你只需要如实描述依赖关系，调度器自己算出哪些能并行。</p>
+
+<h3>6.3 为什么不写死任务流程，而要让主 Agent 现场拆解？</h3>
+
+<p>你可能会想：反正就是"检索→对比→分析→质疑"这几步，写死在代码里不就行了，为什么要让 LLM 现场生成任务板？</p>
+
+<p>因为<strong>不同的问题，需要不同的任务组合</strong>：</p>
+
+<table>
+  <tr><th>用户问题</th><th>需要的任务</th></tr>
+  <tr><td>"施工保的免责条款有哪些？"</td><td>1 个检索 + 质疑（单产品，无需对比）</td></tr>
+  <tr><td>"团体意外险和雇主责任险的区别？"</td><td>2 个检索 + 对比 + 风险 + 质疑</td></tr>
+  <tr><td>"这三款保险哪款适合 50 人的建筑公司？"</td><td>3 个检索 + 对比 + 风险 + 合规 + 质疑</td></tr>
+</table>
+
+<p>写死的流程要么太僵（单产品问题也强行对比），要么太死（三产品问题处理不了）。让 LLM 根据问题现场生成任务板，灵活性就来自这里。代码只负责两件事：<strong>校验任务板的合法性（不能有环、角色必须在名单里），然后按依赖调度。</strong></p>
+
+<div class="keypoint">
+  <p>这是"LLM 负责判断、代码负责执行"的分工哲学：<strong>任务怎么拆是智力活，交给 LLM；拆开之后怎么按依赖跑、失败了怎么重试，是机械活，交给代码。</strong>两边都不越界——代码不替 LLM 做决策，LLM 也不替代码管调度。</p>
+</div>
+
+<hr>
+
+<!-- ================================================================ -->
+<h2 id="ch7"><span class="num">CH 7</span> 质疑者：为什么需要"抬杠"的，又为什么不让它打回重做？ <span class="question">理解质量控制的设计哲学</span></h2>
+
+<h3>7.1 为什么需要质疑者？</h3>
+
+<p>前面 4 个 Agent 都是"干活的"，但 LLM 干活会犯错：检索可能引用错原文、对比可能漏掉维度、风险分析可能过度推断。谁来检查？</p>
+
+<p>让干活的人自查？不行——<strong>自己检查自己的工作，天生容易"看什么都顺眼"。</strong>这就是质疑者（critic）存在的理由：一个不干任何活、专职给别人的产出挑毛病的角色。</p>
+
+<p>质疑者审查四个维度：</p>
+
+<ul>
+  <li><strong>引用准确性：</strong>对比 Agent 摘录的条款原文，真的存在吗？有没有断章取义？</li>
+  <li><strong>过度推断：</strong>从"条款没提"推断出"条款不保"，合理吗？</li>
+  <li><strong>遗漏检查：</strong>对比了保障范围，但免责条款对比了吗？</li>
+  <li><strong>矛盾检查：</strong>结论和引用的原文自相矛盾吗？</li>
+</ul>
+
+<h3>7.2 核心设计决策：发现问题后，为什么只标记、不打回重做？</h3>
+
+<p>直觉上，质疑者发现问题，最"完整"的做法是让相关 Agent 重做。但这个系统<strong>明确禁止回退</strong>——质疑者的发现直接写进报告的"质疑者发现"栏目，交给用户看。为什么？</p>
+
+<div class="analogy">
+  <span class="label">反面教材：修补链</span>
+  <p>原神剧情项目的真实教训。当时加了一个"Grader 节点"评估检索质量：</p>
+  <p>Grader 误判（该搜的说成不该搜）→ 加一段短路代码绕过 Grader → 短路代码在新场景误触发 → 再加代码修补短路 → 新补丁又引发新 Bug……</p>
+  <p>每修一次，架构多一个补丁，复杂度涨一截，问题却不见少。最后发现根治的办法是<strong>把整个质检环节删掉</strong>，而不是继续修。</p>
+</div>
+
+<p>自动回退在 LLM 系统里尤其危险，因为：</p>
+
+<ol>
+  <li><strong>死循环风险：</strong>质疑者挑毛病 → 重做 → 质疑者对新结果再挑毛病 → 再重做……LLM 输出有随机性，质疑者几乎总能找到新的"毛病"。每次循环都在烧 API 费用。</li>
+  <li><strong>质疑本身有价值：</strong>"这个结论可能不准确，因为……"这句话本身就是报告的重要组成部分。用户看到它，就知道该对这个结论多留个心眼。</li>
+  <li><strong>决策权应该在人：</strong>"这个质疑值不值得重做一遍"是业务判断，AI 不适合替用户做。系统把事实摆清楚，用户自己决定。</li>
+</ol>
+
+<div class="keypoint">
+  <p>这一章体现了项目最重要的设计哲学——<strong>做减法</strong>：质检机制的终点是"把问题呈现给用户"，而不是"自动修到完美"。追求完美自治的系统往往陷入修补链，反而是"诚实标注不确定性"的系统更可靠、更简单。</p>
+</div>
+
+<hr>
+
+<!-- ================================================================ -->
+<h2 id="ch8"><span class="num">CH 8</span> 为什么不同 Agent 用不同的 LLM？ <span class="question">理解成本与能力的权衡</span></h2>
+
+<h3>8.1 问题的由来</h3>
+
+<p>不同 LLM 的价格和能力差距很大。粗略地说：DeepSeek 推理能力强但贵，qwen-plus 能力够用但便宜。如果 6 个角色全用最贵的模型，每次分析约 0.18 元；全用最便宜的，又怕关键环节掉链子。</p>
+
+<p>解法和公司用人一样：<strong>关键岗位请贵的专家，常规岗位用性价比高的专员。</strong></p>
+
+<h3>8.2 分配逻辑</h3>
+
+<table>
+  <tr><th>Agent</th><th>用的模型</th><th>为什么</th></tr>
+  <tr><td>主 Agent（拆任务）</td><td>deepseek-chat</td><td>拆任务 + 排依赖是"架构性决策"，一步错步步错，需要最强的规划能力</td></tr>
+  <tr><td>质疑者</td><td>deepseek-chat</td><td>批判性审查是推理强度最高的活——要从别人的结论里找出"哪里可能不对"</td></tr>
+  <tr><td>检索 / 对比 / 风险 / 合规 / 报告</td><td>qwen-plus</td><td>这些是"给定材料做整理分析"的任务，材料已经摆在面前，qwen-plus 完全够用</td></tr>
+</table>
+
+<p>注意这条规律：<strong>模型怎么选，取决于这个角色的工作是"开放推理"还是"给定材料加工"。</strong>主 Agent 面对一个开放问题从零拆解，质疑者要从看似合理的结论里找漏洞——这两件事没有现成材料可依赖，是纯推理，所以用好模型。其余角色都是"材料在手、按格式加工"，便宜模型足够。</p>
+
+<p>效果：混用方案比全用 DeepSeek 便宜约 40%，而关键环节的推理质量不打折。开发期 200 次测试下来，能省十几块钱——钱不多，但这个"按角色配模型"的思路在任何规模的商业项目里都适用。</p>
+
+<div class="keypoint">
+  <p>LLM 选型的通用原则：<strong>先分析每个角色工作的"推理密度"，推理密度高的环节用强模型，材料加工型的环节用便宜模型。</strong>一刀切用最强模型是浪费，一刀切用最便宜模型是冒险。</p>
+</div>
+
+<hr>
+
+<!-- ================================================================ -->
+<h2 id="ch9"><span class="num">CH 9</span> 一张图回顾整个系统 <span class="question">把两条线合起来</span></h2>
+
+<p>前面 8 章讲了无数细节，现在把它们拼成一张完整的图：</p>
+
+<pre><code>==================== 入库阶段（一次性，离线完成）====================
+
+13 份条款文档 (PDF/TXT)
+   │  pdfplumber 解析（含表格提取）          ← 第3章: 脏数据的现实
+   │  文本清洗（去页码、合并换行）
+   │  chunk_paragraph 切片（800字+100重叠）  ← 第3章: 顺着文本结构切
+   │  三层回退（空行→换行→硬切）             ← 第3章: 理想规则+回退兜底
+   ▼
+双轨入库
+   ├── 向量轨: text-embedding-v4 → 1024维向量 → NumPy 文件
+   └── 关键词轨: 同样的切片，供 BM25 式全文匹配
+
+==================== 运行阶段（每次提问）====================
+
+用户提问
+   │
+   ▼
+主 Agent (deepseek)                         ← 第6章: LLM 负责拆解
+   │  生成 DAG 任务板（3-6 张任务卡）
+   ▼
+按依赖调度（互不依赖的自动并行）              ← 第6章: 代码负责执行
+   │
+   ├── retriever × N ── 混合检索 ──┐
+   │   (qwen-plus)      关键词路(宽松AND+Snippet+Reranker)  ← 第4章
+   │                    + 向量路(余弦相似度)
+   │                    → RRF 按名次融合                    ← 第4章
+   │
+   ├── comparator (qwen-plus)  对比多产品条款   ← 第5章: 角色分工
+   ├── risk_analyzer (qwen-plus) 找条款里的坑
+   ├── compliance (qwen-plus)   查合规
+   │
+   └── critic (deepseek) 挑所有人的毛病        ← 第7章: 只标记不回退
+   │
+   ▼
+主 Agent 汇总 → 结构化报告
+   （执行摘要 / 条款引用 / 对比表 / 风险点 / 合规备注 / 质疑者发现 / 结论）</code></pre>
+
+<h3>贯穿全系统的四条设计哲学</h3>
+
+<p>如果只能记住四句话，记这四句：</p>
+
+<ol>
+  <li><strong>让 LLM 开卷考试（RAG）：</strong>答案必须来自检索到的条款原文，找不到就诚实说找不到，绝不编造。</li>
+  <li><strong>一人只干一件事（多 Agent 分工）：</strong>每个 Agent 职责单一、上下文精简，比全才 Agent 更可靠，还天然支持并行。</li>
+  <li><strong>LLM 管判断，代码管执行：</strong>拆任务、做分析是 LLM 的活；按依赖调度、失败重试、原子写文件是代码的活。互不越界。</li>
+  <li><strong>做减法，诚实标注不确定性：</strong>质疑者只标记不回退；能简单解决的绝不复杂化。系统的可信度来自"知道自己哪里可能错"，而不是"假装永远正确"。</li>
+</ol>
+
+<div class="think">
+  最后留一道综合思考题：如果现在要加一个新功能——"用户上传一份自己公司的员工名单，系统分析现有保险方案是否覆盖了所有岗位的风险"，你会怎么设计？需要加新 Agent 吗？切片策略要变吗？
+  <details>
+    <summary>点这里看参考思路</summary>
+    <div class="answer">
+      参考思路：不需要加新 Agent 角色——"岗位风险覆盖分析"本质上是"检索（岗位对应的风险条款）+ 对比（岗位清单 vs 保障范围）"的组合，现有 retriever + comparator + risk_analyzer 可以完成。需要加的是数据通道：员工名单的解析（可能是个新文档类型，比如 Excel）。切片策略不变，因为条款文档没变。这个思考验证了第 5 章的原则：角色按分析维度设计是稳定的，变化的是数据和任务组合——而任务组合恰好是主 Agent 现场生成的，不用改代码。
+    </div>
+  </details>
+</div>
+
+<hr>
+
+<footer>
+  设计原理教学 - 保险条款智能分析助手 | 从直觉到原理的入门读物
+</footer>
+
+</div><!-- .container -->
+
+<script>
+// 星空背景
+const canvas = document.getElementById('starfield');
+const ctx = canvas.getContext('2d');
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',resize);
+const stars=[];
+for(let i=0;i<100;i++){
+  stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.6+0.4,o:Math.random(),s:Math.random()*0.004+0.001});
+}
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(const s of stars){
+    s.o+=s.s;if(s.o>1||s.o<0)s.s=-s.s;
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${s.o*0.55})`;ctx.fill();
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+.env
+*.pyc
+__pycache__/
+
+# 向量索引（体积大，本地生成）
+kb_vectors/
+
+# 评测结果（运行时产物）
+eval_results/
+.demo_runs/
+
+# 保险文档 PDF（版权文件）
+docs/*.pdf

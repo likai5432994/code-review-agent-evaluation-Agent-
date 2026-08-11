@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>保险条款智能分析助手 - 项目架构总结</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card-bg: #1a1d27;
+    --border: #2a2d3a;
+    --text: #e1e4ea;
+    --text-secondary: #8b8fa3;
+    --accent: #5b8def;
+    --accent-dim: #3d5a9e;
+    --green: #27ae60;
+    --yellow: #f0c040;
+    --red: #e74c3c;
+    --tag-bg: #1e2240;
+    --tag-text: #7b8fd4;
+    --code-bg: #151720;
+    --table-stripe: #1d202c;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 0;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #1a1d27 0%, #1e2740 50%, #1a1d27 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 0 40px;
+    text-align: center;
+  }
+  header h1 {
+    font-size: 2.2em;
+    font-weight: 700;
+    background: linear-gradient(135deg, #5b8def, #7b8fd4, #5b8def);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+  header .subtitle {
+    color: var(--text-secondary);
+    font-size: 1.05em;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  header .date {
+    color: var(--text-secondary);
+    font-size: 0.85em;
+    margin-top: 16px;
+    opacity: 0.7;
+  }
+
+  /* Container */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  /* Sections */
+  h2 {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: #c8d6f0;
+    margin: 48px 0 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 {
+    font-size: 1.15em;
+    font-weight: 600;
+    color: #bcc8e8;
+    margin: 32px 0 14px;
+  }
+  p { margin: 12px 0; color: var(--text); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Cards */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin: 20px 0;
+  }
+  .card h3 { margin-top: 0; }
+
+  /* Stats Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+  }
+  .stat-card .value {
+    font-size: 2em;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-card .label {
+    font-size: 0.85em;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.9em;
+  }
+  th {
+    background: var(--code-bg);
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  td {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  tr:nth-child(even) td { background: var(--table-stripe); }
+
+  /* Tags */
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.78em;
+    font-weight: 600;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+  }
+  .tag-green { background: #15281e; color: var(--green); }
+  .tag-yellow { background: #28241a; color: var(--yellow); }
+  .tag-red { background: #28151a; color: var(--red); }
+
+  /* Code blocks */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    margin: 16px 0;
+    font-size: 0.84em;
+    line-height: 1.5;
+  }
+  code {
+    font-family: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+    color: #c8d6f0;
+  }
+
+  /* Architecture Diagram */
+  .arch-diagram {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    margin: 20px 0;
+    font-family: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+    font-size: 0.82em;
+    line-height: 1.6;
+    color: #8b8fa3;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .arch-diagram .hl { color: var(--accent); font-weight: 600; }
+  .arch-diagram .hl2 { color: var(--green); }
+  .arch-diagram .hl3 { color: var(--yellow); }
+
+  /* Flow */
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+  .flow-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    text-align: center;
+    font-size: 0.88em;
+    font-weight: 600;
+    color: #c8d6f0;
+  }
+  .flow-arrow {
+    color: var(--text-secondary);
+    font-size: 1.2em;
+    margin: 0 8px;
+    user-select: none;
+  }
+
+  /* Contrast table */
+  .contrast-table td:first-child {
+    font-weight: 600;
+    color: #a0a8c0;
+    width: 140px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 40px 0;
+    color: var(--text-secondary);
+    font-size: 0.85em;
+    border-top: 1px solid var(--border);
+    margin-top: 48px;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    header { padding: 32px 20px 28px; }
+    header h1 { font-size: 1.5em; }
+    .container { padding: 20px 16px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>保险条款智能分析助手</h1>
+  <div class="subtitle">基于 Agently TriggerFlow 的多 Agent 协作系统<br>对平安产险条款进行多维度对比分析和报告生成</div>
+  <div class="date">2026-08-06</div>
+</header>
+
+<div class="container">
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="value">5</div>
+      <div class="label">子 Agent 角色</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">3</div>
+      <div class="label">TriggerFlow 阶段</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">130</div>
+      <div class="label">向量切片</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">13</div>
+      <div class="label">保险条款文档</div>
+    </div>
+  </div>
+
+  <!-- 一、项目概述 -->
+  <h2>一、项目概述</h2>
+
+  <h3>1.1 一句话定位</h3>
+  <p><strong>一个基于"主 Agent 调度 + 5 个角色子 Agent 协作"的保险条款智能分析系统。</strong></p>
+  <p>用户上传保险条款文档（PDF/TXT），系统自动完成：问题拆解 → 条款检索 → 多维度对比 → 风险分析 → 合规检查 → 质疑审查 → 报告生成。</p>
+
+  <h3>1.2 核心价值</h3>
+  <table>
+    <tr><th>用户角色</th><th>典型问题</th><th>系统价值</th></tr>
+    <tr><td>企业 HR</td><td>"团体意外险和雇主责任险有什么区别？"</td><td>自动对比条款，标注差异点</td></tr>
+    <tr><td>法务</td><td>"施工保的免责条款有哪些？"</td><td>精准检索条款原文，防止遗漏</td></tr>
+    <tr><td>销售</td><td>"雇主安心保适合什么类型的企业？"</td><td>基于条款内容推荐适用场景</td></tr>
+    <tr><td>企业主</td><td>"这些保险里哪个性价比最高？"</td><td>多产品对比，风险收益分析</td></tr>
+  </table>
+
+  <h3>1.3 与原神剧情助手的架构定位差异</h3>
+  <table class="contrast-table">
+    <tr><th>维度</th><th>原神剧情助手</th><th>保险条款分析助手</th></tr>
+    <tr><td>编排框架</td><td>LangGraph StateGraph</td><td>Agently TriggerFlow</td></tr>
+    <tr><td>Agent 模式</td><td>单 Agent + 工具循环</td><td>主 Agent 调度 + 5 个子 Agent 协作</td></tr>
+    <tr><td>知识库</td><td>20000+ 文档向量化</td><td>13 个条款文档向量化</td></tr>
+    <tr><td>质量控制</td><td>Prompt 防御 + response_mode 短路</td><td>质疑者 Agent + 条款溯源验证</td></tr>
+    <tr><td>交付物</td><td>问答对话</td><td>结构化分析报告</td></tr>
+  </table>
+
+
+  <!-- 二、核心架构 -->
+  <h2>二、核心架构</h2>
+
+  <h3>2.1 整体架构</h3>
+  <div class="arch-diagram">
+<span class="hl">                        用户提问</span>
+                            │
+              ┌─────────────┴─────────────┐
+              │     <span class="hl">主 Agent（任务板调度）</span>      │
+              │  <span class="hl2">Agently TriggerFlow 编排</span>      │
+              └─────────────┬─────────────┘
+                            │
+            ┌───────────────┼───────────────┐
+            │               │               │
+            ▼               ▼               ▼
+    ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
+    │ <span class="hl">plan_board</span>   │ │<span class="hl">dispatch_tasks</span>│ │<span class="hl">synthesize</span>   │
+    │ 拆解问题 → 任务板 │─▶│ DAG 派发子Agent│─▶│ 汇总 → 报告    │
+    └──────────────┘ └──────┬───────┘ └──────────────┘
+                            │
+        ┌───────┬───────┬───┴───┬───────┬───────┐
+        │       │       │       │       │       │
+        ▼       ▼       ▼       ▼       ▼       │
+ ┌─────────┐┌──────┐┌──────┐┌──────┐┌─────────┐│
+ │<span class="hl">retriever</span>││<span class="hl">compar</span>││<span class="hl">risk</span> ││<span class="hl">comp</span> ││<span class="hl">critic</span>  ││
+ │ 条款检索  ││ 对比  ││ 分析  ││ 合规  ││ 质疑者   ││
+ └────┬────┘└──┬───┘└──┬───┘└──┬───┘└────┬────┘│
+      │        │       │       │        │      │
+      └────────┴───────┴───────┴────────┘      │
+                        │                       │
+                        ▼                       │
+              ┌─────────────────┐               │
+              │ <span class="hl3">结构化分析报告</span>   │◀──────────────┘
+              └─────────────────┘
+  </div>
+
+  <h3>2.2 三阶段流程</h3>
+  <table>
+    <tr><th>阶段</th><th>名称</th><th>职责</th><th>实现</th></tr>
+    <tr>
+      <td><span class="tag">1</span></td>
+      <td>plan_board</td>
+      <td>主 Agent 拆解用户问题，生成任务板（DAG）</td>
+      <td>Agently Agent + output(task_schema)</td>
+    </tr>
+    <tr>
+      <td><span class="tag">2</span></td>
+      <td>dispatch_tasks</td>
+      <td>按 DAG 依赖逐张派发子 Agent，等待返回</td>
+      <td>TriggerFlow chunk + asyncio.to_thread</td>
+    </tr>
+    <tr>
+      <td><span class="tag">3</span></td>
+      <td>synthesize_report</td>
+      <td>汇总所有子 Agent 产出，生成结构化报告</td>
+      <td>Agently Agent + output(report_schema)</td>
+    </tr>
+  </table>
+
+  <h3>2.3 任务板典型示例</h3>
+  <p><strong>用户问："团体意外险和雇主责任险有什么区别？"</strong></p>
+  <table>
+    <tr><th>task_id</th><th>agent</th><th>depends_on</th></tr>
+    <tr><td>retrieve_employer_liability</td><td><span class="tag">retriever</span></td><td>-</td></tr>
+    <tr><td>retrieve_group_accident</td><td><span class="tag">retriever</span></td><td>-</td></tr>
+    <tr><td>compare_coverage</td><td><span class="tag">comparator</span></td><td>retrieve_employer_liability, retrieve_group_accident</td></tr>
+    <tr><td>risk_analysis</td><td><span class="tag">risk_analyzer</span></td><td>compare_coverage</td></tr>
+    <tr><td>critic_review</td><td><span class="tag">critic</span></td><td>risk_analysis</td></tr>
+  </table>
+  <p style="font-size:0.85em;color:var(--text-secondary)">两个检索任务 <strong>并行</strong> 执行（无依赖）→ 对比任务等待两个检索 → 风险分析等待对比 → 质疑者等待风险分析</p>
+
+
+  <!-- 三、子 Agent 角色 -->
+  <h2>三、子 Agent 角色与职责</h2>
+
+  <h3>3.1 角色总览</h3>
+  <table>
+    <tr><th>Agent</th><th>类型</th><th>调工具？</th><th>LLM</th><th>职责</th></tr>
+    <tr><td><span class="tag">retriever</span></td><td>手动调 RAG + LLM 整理</td><td>RAG 检索</td><td>qwen-plus</td><td>从知识库检索条款原文</td></tr>
+    <tr><td><span class="tag">comparator</span></td><td>手动调 RAG + LLM 整理</td><td>RAG 检索</td><td>qwen-plus</td><td>并排对比多产品条款差异</td></tr>
+    <tr><td><span class="tag">risk_analyzer</span></td><td>纯 LLM 调用</td><td>否</td><td>qwen-plus</td><td>识别条款中的潜在风险点</td></tr>
+    <tr><td><span class="tag">compliance</span></td><td>纯 LLM 调用</td><td>否</td><td>qwen-plus</td><td>检查条款是否符合监管要求</td></tr>
+    <tr><td><span class="tag">critic</span></td><td>纯 LLM 调用</td><td>否</td><td>deepseek-chat</td><td>批判性审查其他 Agent 的结论</td></tr>
+  </table>
+
+  <h3>3.2 子 Agent 实现方式</h3>
+
+  <div class="card">
+    <h3>类型 A：手动调 RAG 工具 + LLM 整理</h3>
+    <p style="color:var(--text-secondary);margin-top:0">retriever、comparator</p>
+    <p>流程：<code>goal → LLM 提取搜索词 → hybrid_search() → LLM 整理结果</code></p>
+    <p>两步 LLM 调用：第一步从 goal/context 提取 1-3 个关键词，第二步基于检索结果整理输出。</p>
+  </div>
+
+  <div class="card">
+    <h3>类型 B：纯 LLM 调用</h3>
+    <p style="color:var(--text-secondary);margin-top:0">risk_analyzer、compliance、critic</p>
+    <p>流程：<code>system_prompt + goal + upstream_results → LLM → 结构化输出</code></p>
+    <p>一次 LLM 调用，不调工具，基于上游产出分析。</p>
+  </div>
+
+  <h3>3.3 质疑者 Agent（质量兜底的关键设计）</h3>
+  <p>质疑者不调用工具，只审查其他 Agent 的产出。审查维度：</p>
+  <ul style="margin:8px 0 8px 24px;color:var(--text)">
+    <li><strong>条款引用准确性</strong>：摘录的原文是否真的存在？是否有断章取义？</li>
+    <li><strong>过度推断</strong>：从条款 A 推断出结论 B 是否合理？</li>
+    <li><strong>遗漏检查</strong>：是否遗漏了关键条款或维度？</li>
+    <li><strong>矛盾检查</strong>：结论是否与条款原文矛盾？</li>
+  </ul>
+  <p style="color:var(--text-secondary);font-size:0.85em">质疑者产出直接写入报告的"质疑者发现"字段，不回退重新分析。符合"做减法"原则：避免死循环，让用户决策。</p>
+
+
+  <!-- 四、RAG 知识库 -->
+  <h2>四、RAG 知识库设计</h2>
+
+  <h3>4.1 文档处理流程</h3>
+  <div class="arch-diagram">
+PDF → <span class="hl">pdfplumber</span> 提取文本 + 表格
+TXT → <span class="hl">直接读取</span>（UTF-8 / GBK 回退）
+       │
+       ▼
+     文本清洗（去页码、合并换行）
+       │
+       ▼
+     <span class="hl">chunk_paragraph</span> 切片（800 字 + 100 重叠）
+       │
+       ▼
+     <span class="hl">text-embedding-v4</span> 向量化（1024 维）
+       │
+       ▼
+     NumPy 存储 + 元数据 JSON
+  </div>
+
+  <h3>4.2 切片策略（与原神剧情助手的差异）</h3>
+  <table>
+    <tr><th>参数</th><th>原神剧情助手</th><th>保险条款分析助手</th></tr>
+    <tr><td>切片大小</td><td>1500 字</td><td><strong>800 字</strong></td></tr>
+    <tr><td>重叠</td><td>150 字</td><td><strong>100 字</strong></td></tr>
+    <tr><td>切分方式</td><td>chunk_natural（角色切换检测）</td><td><strong>chunk_paragraph（段落边界）</strong></td></tr>
+    <tr><td>特殊处理</td><td>对话角色切换敏感</td><td><strong>PDF 无空行强制切分 + 单段超限回退</strong></td></tr>
+  </table>
+
+  <h3>4.3 检索策略（混合检索 + RRF 融合）</h3>
+  <div class="arch-diagram">
+用户查询
+    ├── <span class="hl">关键词路</span>：从原始文档实时搜索
+    │     （宽松 AND 匹配 + 窗口 Snippet + Reranker）
+    └── <span class="hl">向量路</span>：从 NumPy 向量库搜索
+          （余弦相似度）
+              │
+              ▼
+       <span class="hl2">RRF 融合</span>（Reciprocal Rank Fusion，k=60）
+              │
+              ▼
+       取 top_k 结果 → 格式化输出
+  </div>
+
+
+  <!-- 五、LLM 分级策略 -->
+  <h2>五、LLM 分级策略</h2>
+
+  <table>
+    <tr><th>Agent</th><th>LLM</th><th>温度</th><th>理由</th></tr>
+    <tr><td>主 Agent（任务板）</td><td><span class="tag-green">deepseek-chat</span></td><td>0</td><td>任务拆解需要强规划能力</td></tr>
+    <tr><td>质疑者 Agent</td><td><span class="tag-green">deepseek-chat</span></td><td>0.3</td><td>批判性审查需要强推理</td></tr>
+    <tr><td>报告主笔</td><td><span class="tag">qwen-plus</span></td><td>0.2</td><td>长文本生成，成本敏感</td></tr>
+    <tr><td>检索 Agent</td><td><span class="tag">qwen-plus</span></td><td>0.1/0.2</td><td>工具调用 + 检索整理</td></tr>
+    <tr><td>对比 Agent</td><td><span class="tag">qwen-plus</span></td><td>0.1/0.2</td><td>表格化对比</td></tr>
+    <tr><td>风险分析 Agent</td><td><span class="tag">qwen-plus</span></td><td>0.2</td><td>基于材料分析</td></tr>
+    <tr><td>合规检查 Agent</td><td><span class="tag">qwen-plus</span></td><td>0.2</td><td>基于材料检查</td></tr>
+  </table>
+
+  <div class="card">
+    <h3>成本估算</h3>
+    <table>
+      <tr><td>向量化（一次性）</td><td><strong>~0.05 元</strong></td></tr>
+      <tr><td>每次问答（5 个 Agent 协作）</td><td><strong>~0.11 元</strong></td></tr>
+      <tr><td>开发测试 200 次</td><td><strong>~22 元</strong></td></tr>
+    </table>
+  </div>
+
+
+  <!-- 六、技术栈 -->
+  <h2>六、技术栈</h2>
+
+  <table>
+    <tr><th>组件</th><th>选择</th><th>理由</th></tr>
+    <tr><td>多 Agent 编排</td><td><strong>Agently TriggerFlow</strong></td><td>原生支持状态管理 + 事件驱动，适合"主 Agent 调度多个子 Agent"</td></tr>
+    <tr><td>子 Agent 实现</td><td><strong>手动调 RAG + LLM 整理</strong></td><td>Agently 4.x 不支持自定义工具注册，改为手动调用方式更可控</td></tr>
+    <tr><td>子 Agent 间通信</td><td><strong>TriggerFlow state + emit</strong></td><td>主 Agent 通过 state 控制任务板，子 Agent 产出通过 state 传递</td></tr>
+    <tr><td>向量化</td><td><strong>text-embedding-v4</strong></td><td>0.5 元/百万 Tokens，1024 维，8192 token 上限</td></tr>
+    <tr><td>PDF 解析</td><td><strong>pdfplumber</strong></td><td>对中文保险条款的表格和文本提取效果好</td></tr>
+    <tr><td>向量存储</td><td><strong>NumPy 自研</strong></td><td>13 个文档规模无需 Milvus/PGVector</td></tr>
+    <tr><td>Reranker</td><td><strong>qwen3-rerank</strong></td><td>阿里云百炼重排序模型</td></tr>
+    <tr><td>LLM API</td><td><strong>OpenAI 兼容模式</strong></td><td>统一接口，支持 qwen 和 deepseek</td></tr>
+  </table>
+
+
+  <!-- 七、项目文件结构 -->
+  <h2>七、项目文件结构</h2>
+
+  <pre><code>保险条款智能分析助手/
+├── insurance_analyzer.py     # 主 Agent TriggerFlow 编排（717 行）
+├── worker_agents.py          # 5 个子 Agent 定义（368 行）
+├── rag_tools.py              # RAG 检索工具（329 行）
+├── kb_vector_store.py        # 向量存储与检索（267 行）
+├── kb_build_index.py         # 文档解析 + 切片 + 向量化（269 行）
+├── prompts/                  # 系统 Prompt（7 个文件）
+│   ├── agent_system_master.txt
+│   ├── agent_system_retriever.txt
+│   ├── agent_system_comparator.txt
+│   ├── agent_system_risk.txt
+│   ├── agent_system_compliance.txt
+│   ├── agent_system_critic.txt
+│   └── agent_system_report.txt
+├── docs/                     # 13 个保险条款文档
+├── kb_vectors/               # 向量存储（构建后生成）
+├── requirements.txt          # 依赖清单
+├── .env.example              # 环境变量模板
+└── README.md                 # 项目说明</code></pre>
+
+
+  <!-- 八、与原神的知识复用 -->
+  <h2>八、与原神剧情助手的知识复用</h2>
+
+  <table>
+    <tr><th>原神项目模块</th><th>本项目的复用方式</th></tr>
+    <tr><td>kb_vector_store.py</td><td>整体复用 NumPy 向量存储架构，改造元数据保存格式</td></tr>
+    <tr><td>RRF 融合算法</td><td>复用 _rrf_fusion() 逻辑</td></tr>
+    <tr><td>宽松 AND 搜索</td><td>复用 _match_all_in() 逻辑</td></tr>
+    <tr><td>Snippet 窗口截取</td><td>复用窗口优化逻辑</td></tr>
+    <tr><td>原子写入 + 重试</td><td>复用 _save() 的原子写入和 Windows Defender 锁重试</td></tr>
+    <tr><td>嵌入 API 重试</td><td>复用递增退避 + 抖动策略</td></tr>
+  </table>
+
+  <p style="color:var(--text-secondary);font-size:0.85em"><strong>不复用</strong>：chunk_natural 切片（叙事文本）→ 改为 chunk_paragraph（条款文本）；别名归一化系统（游戏角色）→ 改为产品名模糊匹配；LangGraph 编排（单 Agent 循环）→ 改为 Agently TriggerFlow（多 Agent 主从）</p>
+
+
+  <!-- 九、踩坑记录 -->
+  <h2>九、踩坑记录</h2>
+
+  <div class="card" style="border-left: 3px solid var(--red)">
+    <h3>9.1 PDF 切片失效（chunk_paragraph 初版）</h3>
+    <p><strong>现象</strong>：12417 字的 PDF 被切成 1 片，超过 embedding API 的 8192 token 上限。</p>
+    <p><strong>根因</strong>：pdfplumber 提取的文本没有空行分段，chunk_paragraph 只在空行处切分，导致整段不切。</p>
+    <p><strong>修复</strong>：增加两个回退策略 —— 无空行时按单个换行分段；单段超过 max_size 时强制按步长切分。</p>
+  </div>
+
+  <div class="card" style="border-left: 3px solid var(--red)">
+    <h3>9.2 小文档不进向量库（break 逻辑错误）</h3>
+    <p><strong>现象</strong>：≤9000 字的文档只进 BM25 轨道，不进向量轨道。</p>
+    <p><strong>根因</strong>：初版在 len(text) <= 9000 时执行 break，跳过了向量轨道写入。</p>
+    <p><strong>修复</strong>：去掉 break 和全文模式，所有文档的每个切片同时进两个轨道。</p>
+  </div>
+
+  <div class="card" style="border-left: 3px solid var(--red)">
+    <h3>9.3 元数据丢失（_save/_load 不对称）</h3>
+    <p><strong>现象</strong>：搜索结果中缺少 product、source_file 等字段。</p>
+    <p><strong>根因</strong>：_save() 只保存 ids + docs，_load() 只读 ids + docs，metadatas 完全丢失。</p>
+    <p><strong>修复</strong>：ids + metas 合并为 [{"id": ..., "meta": {...}}, ...] 格式保存，_load 解析恢复。</p>
+  </div>
+
+  <div class="card" style="border-left: 3px solid var(--yellow)">
+    <h3>9.4 Agently Agent 工具注册不可用</h3>
+    <p><strong>现象</strong>：'Action' object is not callable，retriever 和 comparator 无法启动。</p>
+    <p><strong>根因</strong>：Agently 4.1.4.6 在 demo 中未展示 @agent.tool 装饰器功能，该 API 不可用。</p>
+    <p><strong>修复</strong>：retriever 和 comparator 从"Agently Agent + Function Calling"改为"手动调 RAG 工具 + LLM 整理"模式。两步 LLM 调用替代内置工具调用。</p>
+  </div>
+
+  <div class="card" style="border-left: 3px solid var(--yellow)">
+    <h3>9.5 LLM 配置参数名错误</h3>
+    <p><strong>现象</strong>：主 Agent 调用 deepseek API 失败。</p>
+    <p><strong>根因</strong>：使用了 "auth": api_key 而非 "api_key": api_key。</p>
+    <p><strong>修复</strong>：改为 "api_key" 参数名。</p>
+  </div>
+
+
+  <!-- 十、设计决策 -->
+  <h2>十、设计决策记录</h2>
+
+  <table>
+    <tr><th>决策</th><th>选择</th><th>理由</th></tr>
+    <tr><td>编排框架</td><td><span class="tag">Agently TriggerFlow</span></td><td>原生支持多 Agent 主从编排</td></tr>
+    <tr><td>子 Agent 实现</td><td><span class="tag">手动调 RAG + LLM 整理</span></td><td>Agently 4.x 不支持自定义工具</td></tr>
+    <tr><td>PDF 解析</td><td><span class="tag">pdfplumber</span></td><td>中文表格支持好</td></tr>
+    <tr><td>切片策略</td><td><span class="tag">chunk_paragraph（800字）</span></td><td>条款按段落组织，非叙事文本</td></tr>
+    <tr><td>质疑者回退</td><td><span class="tag-green">不回退，标记给用户</span></td><td>避免死循环，符合做减法</td></tr>
+    <tr><td>对话历史</td><td><span class="tag">初版不支持</span></td><td>降低复杂度，场景天然单轮</td></tr>
+    <tr><td>LLM 选型</td><td><span class="tag">混用（deepseek + qwen）</span></td><td>关键推理用 deepseek，常规用 qwen</td></tr>
+    <tr><td>向量存储</td><td><span class="tag">NumPy 自研</span></td><td>13 文档规模无需外部数据库</td></tr>
+  </table>
+
+</div>
+
+<footer>
+  <p>保险条款智能分析助手 &middot; 项目架构总结 &middot; 2026-08-06</p>
+</footer>
+
+</body>
+</html>
